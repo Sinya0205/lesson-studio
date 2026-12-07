@@ -1,0 +1,19 @@
+{
+  "name": "LESSON studio",
+  "short_name": "LESSON",
+  "description": "先生専用レッスン・生徒管理",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#101b1b",
+  "theme_color": "#216d64",
+  "lang": "ja",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
