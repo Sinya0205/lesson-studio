@@ -74,6 +74,12 @@ html[data-theme="dark"] #cloud-gate button{background:var(--accent)}
 }
 @media(max-width:420px){.regfields{grid-template-columns:minmax(0,1fr)}.regfooter{align-items:stretch}.regfooter .foot{width:100%}.regfooter .foot button{flex:1}.homeintro{flex-wrap:wrap}}
 @media print{#cloud-controls,#cloud-gate{display:none!important}}
+</style><style id="lesson-relations-style">
+.planrow{display:grid;grid-template-columns:minmax(0,1fr) 90px 80px auto;gap:8px;align-items:end;padding:10px 0;border-bottom:1px solid var(--bd)}
+.planrow label{min-width:0;font-size:12px}.planrow select,.planrow input{width:100%;min-width:0;min-height:42px;margin-top:5px}.planrow button{min-height:42px}
+.planlist{display:grid;gap:8px}.planline{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px;background:var(--surface);border-radius:8px}
+.relationlinks{display:flex;gap:8px;flex-wrap:wrap}.memberchecks:empty::after{content:"選択できる生徒はまだいません";color:var(--mut);font-size:12px}.memberchecks label{overflow-wrap:anywhere;min-width:0}
+@media(max-width:600px){.planrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}.planrow label:first-child{grid-column:1/-1}.planrow select,.planrow input{font-size:16px}.memberchecks{grid-template-columns:1fr}}
 </style></head><body><header><h1>LESSON studio <small class="mut">v0.8 · Teacher</small></h1><button id="themeToggle" type="button" aria-label="ダークモード切替">🌙 ダーク</button><button id="undo">↶ Undo</button><button id="save">JSON保存</button><button id="load">JSON読込</button><button onclick="print()">印刷 / PDF</button></header><nav class="tabs"><button id="tabhome" class="active" type="button">生徒管理</button><button id="tabcalendar" type="button">週間カレンダー</button><button id="tabmonth" type="button">月間予定</button><button id="tabregister" type="button">生徒登録</button></nav><section id="home" class="home panel"><div class="homeintro"><div><h2>生徒管理</h2><p class="mut">生徒を選択すると、現在の予定・可能予定・レッスン回数を確認できます。</p></div><button id="homeadd" class="primary">＋ 生徒登録</button></div><div class="homegrid"><div class="homelist"><input id="homesearch" placeholder="🔎 生徒名で検索" aria-label="生徒検索"><div class="filterrow"><button data-filter="all" class="on">全員</button><button data-filter="個人">個人</button><button data-filter="グループ">グループ</button></div><div id="homemembers"></div></div><div id="profile" class="profile"></div></div></section><section id="monthpage" class="panel monthpage homehide">
 <div class="monthbar"><div><h2>月間スケジュール</h2><p class="mut">登録済みレッスンを日付ごとに確認。日付を押すと、その日の予定を編集できます。</p></div><div class="monthnav"><button id="monthprev">‹ 前月</button><button id="monthnow">今月</button><button id="monthnext">翌月 ›</button></div></div>
 <div class="monthstats" id="monthstats"></div><div class="monthheading"><h3 id="monthtitle"></h3><button id="monthadd" class="primary">＋ 予定を追加</button></div>
@@ -87,19 +93,19 @@ html[data-theme="dark"] #cloud-gate button{background:var(--accent)}
  <label>登録種別<select id="regtype"><option value="個人">個人レッスン</option><option value="グループ">グループレッスン</option></select></label>
  <label>氏名・グループ名 <span class="required">必須</span><input id="regname" maxlength="80" required placeholder="例：山田 太郎"></label>
  <label>ふりがな<input id="regkana" maxlength="80" placeholder="例：やまだ たろう"></label>
- <label>家族タグ<input id="regfamily" maxlength="60" placeholder="例：山田家"></label>
- <label>月のレッスン回数<input id="regtarget" type="number" min="1" max="31" value="4"></label>
+ <div class="regwide"><h3>家族</h3><p class="mut">登録済みの生徒を選んで家族として結びつけます。</p><div id="regfamilylinks" class="memberchecks"></div></div>
+ <div class="regwide"><h3>担当・レッスン回数</h3><p class="mut">先生または登録済みグループを選び、1回の時間と月の回数を設定します。</p><div id="regplans"></div><div class="regactions"><button type="button" id="regplanadd">＋ 担当レッスン</button><button type="button" id="regteacheradd">＋ 先生を登録</button></div></div>
  <label>支払い方法<select id="regpayment"><option>未設定</option><option>現金</option><option>振込</option><option>カード</option><option>その他</option></select></label>
  <label class="regwide">連絡先（任意）<input id="regcontact" maxlength="120" placeholder="電話番号・メール等"></label>
  <label class="regwide">先生用メモ<textarea id="regnote" rows="4" maxlength="2000" placeholder="指導内容、注意事項など"></textarea></label>
  </div><div id="regmemberswrap" hidden><h3>グループのメンバー</h3><p class="mut">登録済みの個人生徒から選択できます。</p><div id="regmembers" class="memberchecks"></div></div></div>
  <div class="regsection"><h3>レッスン可能時間</h3><p class="mut">曜日ごとに設定。30分刻みで選べます。未選択の曜日は「不可」です。</p><div id="regslots" class="regslots"></div><div class="regactions"><button type="button" id="regweekdays">平日を選択</button><button type="button" id="regclear">全て解除</button></div></div>
- </div><div class="regfooter"><span id="regstatus" class="mut" role="status"></span><div class="regactions"><button type="button" id="regcancel">キャンセル</button><button type="button" id="regdelete" class="warn" hidden>この登録を削除</button><button type="submit" class="primary">保存して生徒管理へ</button></div></div></form></section><div id="calendarpage" class="layout"><aside class="panel"><h2>生徒・グループ</h2><input id="search" placeholder="氏名検索" style="width:100%"><div id="people"></div><p><button id="addperson">＋ 生徒</button> <button id="addgroup">＋ グループ</button></p><h2>未編成トレー</h2><div class="mut">ドラッグで配置、タップでも編集可能</div><div id="tray" class="tray"></div><p class="mut">カレンダーの空白をタップして追加。授業をドラッグすると配置予定枠を表示。通常は30分刻み、自由設置は5分刻み。重複は赤枠で警告。変更はこの端末に自動保存。</p></aside><main class="panel"><div class="bar"><button id="prev">‹ 前週</button><button id="today">今週</button><button id="next">翌週 ›</button><strong id="range"></strong><label style="display:flex;align-items:center;gap:5px;white-space:nowrap"><input type="checkbox" id="free" style="width:17px;height:17px">自由設置（5分刻み）</label><button id="add" class="primary">＋ レッスン</button></div><div id="stats" class="stats"></div><div class="scroll"><div id="calendar" class="calendar"></div></div><p id="warnings" class="warn"></p></main></div></div><dialog class="dialog" id="dlg"><h2>レッスン編集</h2><form id="form"><div class="fields"><label class="wide">生徒・グループ<select id="who"></select></label><label>日付<input type="date" id="date" required></label><label>開始<input type="time" id="start" step="300" required></label><label>時間<select id="duration"><option>30</option><option>45</option><option selected>60</option><option>90</option><option>120</option></select></label><label>種類<select id="kind"><option value="fixed">固定</option><option value="move">振替</option></select></label><label class="wide">メモ<input id="memo"></label></div><div class="foot"><button type="button" id="del" class="warn">削除</button><button type="button" onclick="dlg.close()">キャンセル</button><button class="primary">保存</button></div></form></dialog><input type="file" id="file" accept=".json" hidden><script>
+ </div><div class="regfooter"><span id="regstatus" class="mut" role="status"></span><div class="regactions"><button type="button" id="regcancel">キャンセル</button><button type="button" id="regdelete" class="warn" hidden>この登録を削除</button><button type="submit" class="primary">保存して生徒管理へ</button></div></div></form></section><div id="calendarpage" class="layout"><aside class="panel"><h2>生徒・グループ</h2><input id="search" placeholder="氏名検索" style="width:100%"><div id="people"></div><p><button id="addperson">＋ 生徒</button> <button id="addgroup">＋ グループ</button></p><h2>未編成トレー</h2><div class="mut">ドラッグで配置、タップでも編集可能</div><div id="tray" class="tray"></div><p class="mut">カレンダーの空白をタップして追加。授業をドラッグすると配置予定枠を表示。通常は30分刻み、自由設置は5分刻み。重複は赤枠で警告。変更はこの端末に自動保存。</p></aside><main class="panel"><div class="bar"><button id="prev">‹ 前週</button><button id="today">今週</button><button id="next">翌週 ›</button><strong id="range"></strong><label style="display:flex;align-items:center;gap:5px;white-space:nowrap"><input type="checkbox" id="free" style="width:17px;height:17px">自由設置（5分刻み）</label><button id="add" class="primary">＋ レッスン</button></div><div id="stats" class="stats"></div><div class="scroll"><div id="calendar" class="calendar"></div></div><p id="warnings" class="warn"></p></main></div></div><dialog class="dialog" id="dlg"><h2>レッスン編集</h2><form id="form"><div class="fields"><label class="wide">生徒・グループ<select id="who"></select></label><label class="wide">担当（先生・グループ）<select id="lessonprovider"></select></label><label>日付<input type="date" id="date" required></label><label>開始<input type="time" id="start" step="300" required></label><label>時間<select id="duration"><option>30</option><option>45</option><option selected>60</option><option>90</option><option>120</option></select></label><label>種類<select id="kind"><option value="fixed">固定</option><option value="move">振替</option></select></label><label class="wide">メモ<input id="memo"></label></div><div class="foot"><button type="button" id="del" class="warn">削除</button><button type="button" onclick="dlg.close()">キャンセル</button><button class="primary">保存</button></div></form></dialog><input type="file" id="file" accept=".json" hidden><script>
 const $=id=>document.getElementById(id),pad=n=>String(n).padStart(2,'0'),ds=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,day=s=>new Date(s+'T12:00:00'),plus=(s,n)=>{let d=day(s);d.setDate(d.getDate()+n);return ds(d)},monday=d=>{let x=new Date(d);x.setDate(x.getDate()-(x.getDay()+6)%7);return ds(x)},mins=s=>{let [h,m]=s.split(':').map(Number);return h*60+m},tm=m=>`${pad(Math.floor(m/60))}:${pad(m%60)}`,uid=()=>Math.random().toString(36).slice(2)+Date.now().toString(36);let week=monday(new Date()),hist=[],editing=null,dragged=null,preview=null;const KEY='lesson-studio-prototype-v02';
 function sample(){let people=['山田','吉田','岡田','飯田','髙橋','橋本','佐藤','田中'].map(name=>({id:uid(),name,team:'個人'}));people.push({id:uid(),name:'ジュニアグループ',team:'グループ'});let rows=[[0,'10:00',60,0],[0,'15:00',60,3],[1,'11:00',45,1],[1,'16:00',60,2],[2,'13:00',90,8],[3,'10:30',60,4],[3,'18:00',60,5],[4,'14:00',60,6],[5,'11:00',45,7],[6,'16:00',60,0]];return {people,lessons:rows.map(([n,start,duration,i])=>({id:uid(),who:people[i].id,date:plus(week,n),start,duration,kind:'fixed',memo:''})),tray:[{id:uid(),who:people[2].id,duration:60,kind:'fixed'}]}}
 let data;try{data=JSON.parse(localStorage.getItem(KEY))}catch{}if(!data||!Array.isArray(data.people)||!Array.isArray(data.lessons)||!Array.isArray(data.tray))data=sample();const API='https://lesson-studio-api.truth-drunkenness.workers.dev';
 let cloudToken='',cloudRevision=0,cloudReady=false,cloudBusy=false,cloudDirty=false,cloudError=false;
-const emptyData=()=>({people:[],lessons:[],tray:[]});
+const emptyData=()=>({people:[],lessons:[],tray:[],teachers:[]});
 const persist=()=>{if(!cloudReady)return;cloudDirty=true;cloudSync()};
 const change=fn=>{if(!cloudReady){alert('ログインしてから操作してください');return}hist.push(JSON.stringify(data));fn();persist();render()};
 async function cloudRequest(path,method='GET',body){
@@ -175,31 +181,31 @@ const name=id=>data.people.find(p=>p.id===id)?.name||'未登録';
 function conflicts(){let c=new Set;data.lessons.forEach((a,i)=>data.lessons.slice(i+1).forEach(b=>{if(a.date===b.date&&mins(a.start)<mins(b.start)+ +b.duration&&mins(b.start)<mins(a.start)+ +a.duration){c.add(a.id);c.add(b.id)}}));return c}
 function render(){let q=$('search').value.toLowerCase();$('people').replaceChildren();data.people.filter(p=>p.name.toLowerCase().includes(q)).forEach(p=>{let el=document.createElement('div');el.className='person';let t=document.createElement('span');t.textContent=p.name+(p.team==='グループ'?' ★':'');let b=document.createElement('button');b.textContent='＋';b.onclick=()=>change(()=>data.tray.push({id:uid(),who:p.id,duration:60,kind:'fixed'}));el.append(t,b);$('people').append(el)});$('tray').replaceChildren();data.tray.forEach(t=>{let el=document.createElement('div');el.className='item';el.textContent=name(t.who)+' · '+t.duration+'分';el.draggable=true;el.ondragstart=e=>beginDrag(e,'tray:'+t.id,t);el.ondragend=clearPreview;el.onclick=()=>edit({...t,date:week,start:'10:00'},'tray');$('tray').append(el)});
 let cc=conflicts(),ls=data.lessons.filter(l=>l.date>=week&&l.date<=plus(week,6)),total=ls.reduce((s,l)=>s+ +l.duration,0);$('stats').textContent=`授業 ${ls.length}件　合計 ${Math.floor(total/60)}h ${pad(total%60)}m　未編成 ${data.tray.length}件　重複 ${ls.filter(l=>cc.has(l.id)).length}件`;$('range').textContent=week.replaceAll('-','/')+' 〜 '+plus(week,6).replaceAll('-','/');$('warnings').textContent=cc.size?'⚠ 重複したレッスンがあります（赤枠）':'';let cal=$('calendar');cal.replaceChildren();function cell(txt){let x=document.createElement('div');x.className='head';x.textContent=txt;cal.append(x)}cell('時間');for(let i=0;i<7;i++)cell(['月','火','水','木','金','土','日'][i]+' '+plus(week,i).slice(5));let hours=document.createElement('div');hours.className='hours';for(let h=9;h<23;h++){let x=document.createElement('div');x.className='hour';x.textContent=pad(h)+':00';hours.append(x)}cal.append(hours);
-for(let i=0;i<7;i++){let date=plus(week,i),col=document.createElement('div');col.className='day';col.ondragenter=e=>{e.preventDefault()};col.ondragover=e=>{e.preventDefault();e.dataTransfer.dropEffect='move';showPreview(col,date,e.clientY)};col.ondragleave=e=>{if(!col.contains(e.relatedTarget))clearPreview()};col.ondrop=e=>{e.preventDefault();const val=e.dataTransfer.getData('text/plain')||dragged?.key;const start=dropStart(col,e.clientY,dragged?.duration||60);clearPreview();if(val)move(val,date,tm(start))};for(let m=540;m<1380;m+=30){let slot=document.createElement('div');slot.className='slot';slot.style.top=m-540+'px';slot.onclick=()=>edit({date,start:tm(m),duration:60,kind:'fixed'},'new');col.append(slot)}ls.filter(l=>l.date===date).forEach(l=>{let top=mins(l.start)-540;if(top<0||top>=840)return;let el=document.createElement('div');el.className='event'+(data.people.find(p=>p.id===l.who)?.team==='グループ'?' group':'')+(l.kind==='move'?' move':'')+(cc.has(l.id)?' conflict':'');el.style.top=top+'px';el.style.height=Math.min(+l.duration,840-top)+'px';el.draggable=true;el.ondragstart=e=>beginDrag(e,'lesson:'+l.id,l);el.ondragend=clearPreview;el.onclick=()=>edit(l,'lesson');let b=document.createElement('b');b.textContent=name(l.who);let s=document.createElement('small');s.textContent=l.start+' · '+l.duration+'分';el.append(b,s);col.append(el)});cal.append(col)}}
+for(let i=0;i<7;i++){let date=plus(week,i),col=document.createElement('div');col.className='day';col.ondragenter=e=>{e.preventDefault()};col.ondragover=e=>{e.preventDefault();e.dataTransfer.dropEffect='move';showPreview(col,date,e.clientY)};col.ondragleave=e=>{if(!col.contains(e.relatedTarget))clearPreview()};col.ondrop=e=>{e.preventDefault();const val=e.dataTransfer.getData('text/plain')||dragged?.key;const start=dropStart(col,e.clientY,dragged?.duration||60);clearPreview();if(val)move(val,date,tm(start))};for(let m=540;m<1380;m+=30){let slot=document.createElement('div');slot.className='slot';slot.style.top=m-540+'px';slot.onclick=()=>edit({date,start:tm(m),duration:60,kind:'fixed'},'new');col.append(slot)}ls.filter(l=>l.date===date).forEach(l=>{let top=mins(l.start)-540;if(top<0||top>=840)return;let el=document.createElement('div');el.className='event'+(data.people.find(p=>p.id===l.who)?.team==='グループ'?' group':'')+(l.kind==='move'?' move':'')+(cc.has(l.id)?' conflict':'');el.style.top=top+'px';el.style.height=Math.min(+l.duration,840-top)+'px';el.draggable=true;el.ondragstart=e=>beginDrag(e,'lesson:'+l.id,l);el.ondragend=clearPreview;el.onclick=()=>edit(l,'lesson');let b=document.createElement('b');b.textContent=name(l.who);let s=document.createElement('small');s.textContent=l.start+' · '+l.duration+'分'+(l.provider?' · '+providerName(l.provider):'');el.append(b,s);col.append(el)});cal.append(col)}}
 function beginDrag(e,key,item){dragged={key,duration:+item.duration||60,label:name(item.who)};e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',key);}
 function clearPreview(){if(preview){preview.remove();preview=null}}
 function dropStart(col,clientY,duration){const rect=col.getBoundingClientRect(),step=$('free').checked?5:30;const raw=540+(clientY-rect.top);const latest=Math.max(540,1380-duration);return Math.max(540,Math.min(latest,540+Math.round((raw-540)/step)*step))}
 function showPreview(col,date,clientY){if(!dragged)return;const duration=dragged.duration,start=dropStart(col,clientY,duration);if(!preview||preview.parentElement!==col){clearPreview();preview=document.createElement('div');preview.className='drop-preview';col.append(preview)}preview.style.top=(start-540)+'px';preview.style.height=Math.min(duration,1380-start)+'px';const overlap=data.lessons.some(l=>l.id!==dragged.key.slice(7)&&l.date===date&&mins(l.start)<start+duration&&start<mins(l.start)+ +l.duration);preview.classList.toggle('invalid',overlap);preview.textContent=`${tm(start)}〜${tm(start+duration)} ここに配置${overlap?' ⚠ 重複':''}`}
 function move(v,date,start){let [type,id]=v.split(':');if(type==='lesson'){let l=data.lessons.find(x=>x.id===id);if(l)change(()=>{l.date=date;l.start=start})}else if(type==='tray'){let t=data.tray.find(x=>x.id===id);if(t)change(()=>{data.tray=data.tray.filter(x=>x.id!==id);data.lessons.push({...t,date,start})})}}
-function edit(l,from){editing={id:l.id,from};$('who').replaceChildren();data.people.forEach(p=>$('who').add(new Option(p.name,p.id)));$('who').value=l.who||data.people[0]?.id||'';$('date').value=l.date||week;$('start').value=l.start||'10:00';$('duration').value=l.duration||60;$('kind').value=l.kind||'fixed';$('memo').value=l.memo||'';$('del').hidden=from==='new';$('dlg').showModal()}
-$('form').onsubmit=e=>{e.preventDefault();let l={id:editing.id||uid(),who:$('who').value,date:$('date').value,start:$('start').value,duration:+$('duration').value,kind:$('kind').value,memo:$('memo').value};change(()=>{if(editing.from==='tray')data.tray=data.tray.filter(x=>x.id!==editing.id);let i=data.lessons.findIndex(x=>x.id===l.id);if(i<0)data.lessons.push(l);else data.lessons[i]=l});$('dlg').close()};$('del').onclick=()=>{if(!confirm('削除しますか？'))return;change(()=>{data.lessons=data.lessons.filter(x=>x.id!==editing.id);data.tray=data.tray.filter(x=>x.id!==editing.id)});$('dlg').close()};$('add').onclick=()=>edit({date:week,start:'10:00',duration:60},'new');$('addperson').onclick=()=>{let n=prompt('生徒名');if(n?.trim())change(()=>data.people.push({id:uid(),name:n.trim(),team:'個人'}))};$('addgroup').onclick=()=>{let n=prompt('グループ名');if(n?.trim())change(()=>data.people.push({id:uid(),name:n.trim(),team:'グループ'}))};$('prev').onclick=()=>{week=plus(week,-7);render()};$('next').onclick=()=>{week=plus(week,7);render()};$('today').onclick=()=>{week=monday(new Date());render()};$('search').oninput=render;document.addEventListener('drop',clearPreview);document.addEventListener('dragend',clearPreview);$('undo').onclick=()=>{if(hist.length){data=JSON.parse(hist.pop());persist();render()}};$('save').onclick=()=>{let u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='LESSON-studio-'+ds(new Date())+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};$('load').onclick=()=>$('file').click();$('file').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let d=JSON.parse(await f.text());if(!Array.isArray(d.people)||!Array.isArray(d.lessons)||!Array.isArray(d.tray))throw Error();if(confirm('データを置き換えますか？'))change(()=>data=d)}catch{alert('対応するJSONではありません')}e.target.value=''};persist();render();
+function edit(l,from){editing={id:l.id,from};$('who').replaceChildren();data.people.forEach(p=>$('who').add(new Option(p.name,p.id)));$('who').value=l.who||data.people[0]?.id||'';$('date').value=l.date||week;$('start').value=l.start||'10:00';$('duration').value=l.duration||60;$('kind').value=l.kind||'fixed';$('memo').value=l.memo||'';fillProviders($('lessonprovider'),l.provider||'');$('del').hidden=from==='new';$('dlg').showModal()}
+$('form').onsubmit=e=>{e.preventDefault();let l={id:editing.id||uid(),who:$('who').value,date:$('date').value,start:$('start').value,duration:+$('duration').value,kind:$('kind').value,memo:$('memo').value,provider:$('lessonprovider').value};change(()=>{if(editing.from==='tray')data.tray=data.tray.filter(x=>x.id!==editing.id);let i=data.lessons.findIndex(x=>x.id===l.id);if(i<0)data.lessons.push(l);else data.lessons[i]=l});$('dlg').close()};$('del').onclick=()=>{if(!confirm('削除しますか？'))return;change(()=>{data.lessons=data.lessons.filter(x=>x.id!==editing.id);data.tray=data.tray.filter(x=>x.id!==editing.id)});$('dlg').close()};$('add').onclick=()=>edit({date:week,start:'10:00',duration:60},'new');$('addperson').onclick=()=>{let n=prompt('生徒名');if(n?.trim())change(()=>data.people.push({id:uid(),name:n.trim(),team:'個人'}))};$('addgroup').onclick=()=>{let n=prompt('グループ名');if(n?.trim())change(()=>data.people.push({id:uid(),name:n.trim(),team:'グループ'}))};$('prev').onclick=()=>{week=plus(week,-7);render()};$('next').onclick=()=>{week=plus(week,7);render()};$('today').onclick=()=>{week=monday(new Date());render()};$('search').oninput=render;document.addEventListener('drop',clearPreview);document.addEventListener('dragend',clearPreview);$('undo').onclick=()=>{if(hist.length){data=JSON.parse(hist.pop());persist();render()}};$('save').onclick=()=>{let u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='LESSON-studio-'+ds(new Date())+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};$('load').onclick=()=>$('file').click();$('file').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let d=JSON.parse(await f.text());if(!Array.isArray(d.people)||!Array.isArray(d.lessons)||!Array.isArray(d.tray))throw Error();if(confirm('データを置き換えますか？'))change(()=>data=d)}catch{alert('対応するJSONではありません')}e.target.value=''};persist();render();
 
 // 生徒管理画面（既存カレンダーと同じ data.people / data.lessons を参照）
 let currentPage='home',selectedPerson=null,homeFilter='all',monthCursor=ds(new Date()).slice(0,7),monthSelected=ds(new Date());
 const dayNames=['月','火','水','木','金','土','日'];
 function personById(id){return data.people.find(p=>p.id===id)}
-function lessonOf(p){return data.lessons.filter(l=>l.who===p.id).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start))}
+function lessonOf(p){return data.lessons.filter(l=>l.who===p.id||data.people.some(g=>g.id===l.who&&g.team==='グループ'&&g.members?.includes(p.id))).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start))}
 function setPage(page){currentPage=page;$('home').classList.toggle('homehide',page!=='home');$('calendarpage').classList.toggle('homehide',page!=='calendar');$('registerpage').classList.toggle('homehide',page!=='register');$('monthpage').classList.toggle('homehide',page!=='month');$('tabmonth').classList.toggle('active',page==='month');$('tabregister').classList.toggle('active',page==='register');$('tabhome').classList.toggle('active',page==='home');$('tabcalendar').classList.toggle('active',page==='calendar');if(page==='home')renderHome();else if(page==='calendar')render();else if(page==='month')renderMonth()}
 function el(tag,text,cls){let x=document.createElement(tag);if(text!==undefined)x.textContent=text;if(cls)x.className=cls;return x}
 function renderHome(){const query=$('homesearch').value.trim().toLocaleLowerCase(),list=data.people.filter(p=>(homeFilter==='all'||p.team===homeFilter)&&p.name.toLocaleLowerCase().includes(query));if(!data.people.some(p=>p.id===selectedPerson))selectedPerson=data.people[0]?.id||null;
  const members=$('homemembers');members.replaceChildren();for(const p of list){const b=el('button',undefined,'member'+(p.id===selectedPerson?' active':''));const text=el('span');text.append(el('strong',p.name),el('small',p.team==='グループ'?' · グループ':' · 個人'));b.append(text,el('span','›'));b.onclick=()=>{selectedPerson=p.id;renderHome()};members.append(b)}if(!list.length)members.append(el('div','該当する生徒はいません','empty'));
- const box=$('profile');box.replaceChildren();const p=personById(selectedPerson);if(!p){box.append(el('div','生徒を登録すると、ここに情報が表示されます。','empty'));return}const ls=lessonOf(p),today=ds(new Date()),upcoming=ls.find(l=>l.date>=today),thisMonth=today.slice(0,7),monthCount=ls.filter(l=>l.date.startsWith(thisMonth)).length,target=Number.isFinite(+p.target)&&+p.target>0?+p.target:4;
+ const box=$('profile');box.replaceChildren();const p=personById(selectedPerson);if(!p){box.append(el('div','生徒を登録すると、ここに情報が表示されます。','empty'));return}const ls=lessonOf(p),today=ds(new Date()),upcoming=ls.find(l=>l.date>=today),thisMonth=today.slice(0,7),monthCount=ls.filter(l=>l.date.startsWith(thisMonth)).length,target=plansFor(p).reduce((sum,x)=>sum+(+x.count||0),0);
  const head=el('div',undefined,'profilehead'),title=el('div');title.append(el('h2',p.name),el('span',p.team==='グループ'?'グループレッスン':'個人レッスン','mut'));head.append(title);const actions=el('div',undefined,'actionrow'),rename=el('button','名前変更');rename.onclick=()=>{const n=prompt('新しい名前',p.name);if(n?.trim())change(()=>p.name=n.trim())};const regedit=el('button','登録情報を編集');regedit.onclick=()=>openRegistration(p.id);actions.append(regedit);const goto=el('button','週間予定を見る');goto.onclick=()=>{if(upcoming)week=monday(day(upcoming.date));setPage('calendar')};actions.append(rename,goto);head.append(actions);box.append(head);
  const cards=el('div',undefined,'profilecards');for(const [label,value] of [['今月のレッスン',`${monthCount} / ${target}回`],['次回レッスン',upcoming?`${upcoming.date.slice(5)} ${upcoming.start}`:'未登録'],['登録済み予定',`${ls.length}件`]]){const c=el('div',undefined,'profilecard');c.append(el('span',label),el('strong',value));cards.append(c)}box.append(cards);
- const settings=el('div',undefined,'profileblock');settings.append(el('h3','基本情報'));const settingsRow=el('div',undefined,'actionrow');const targetLabel=el('label','月の目標回数 '),targetInput=el('input');targetInput.type='number';targetInput.min='1';targetInput.max='31';targetInput.style.width='65px';targetInput.value=target;targetInput.onchange=()=>change(()=>p.target=Math.max(1,Math.min(31,+targetInput.value||4)));targetLabel.append(targetInput);const familyLabel=el('label','家族タグ '),familyInput=el('input');familyInput.placeholder='例：山田家';familyInput.style.width='120px';familyInput.value=p.family||'';familyInput.onchange=()=>change(()=>p.family=familyInput.value.trim());familyLabel.append(familyInput);const payLabel=el('label','支払い '),pay=el('select');for(const x of ['未設定','現金','振込','カード','その他'])pay.add(new Option(x,x));pay.value=p.payment||'未設定';pay.onchange=()=>change(()=>p.payment=pay.value);payLabel.append(pay);settingsRow.append(targetLabel,familyLabel,payLabel);settings.append(settingsRow);box.append(settings);
- const schedule=el('div',undefined,'profileblock');schedule.append(el('h3','現在の予定'));if(!ls.length)schedule.append(el('div','予定なし','mut'));for(const l of ls.slice(0,15)){const row=el('div',undefined,'profileline');row.append(el('span',`${l.date} ${l.start}〜${tm(mins(l.start)+ +l.duration)} ${l.kind==='move'?'（振替）':''}`));const editBtn=el('button','編集');editBtn.onclick=()=>edit(l,'lesson');row.append(editBtn);schedule.append(row)}const addBtn=el('button','＋ この生徒のレッスンを追加','primary');addBtn.style.marginTop='10px';addBtn.onclick=()=>{edit({who:p.id,date:today,start:'10:00',duration:60},'new')};schedule.append(addBtn);box.append(schedule);
+ renderBasicInfo(box,p);
+ const schedule=el('div',undefined,'profileblock');schedule.append(el('h3','現在の予定'));if(!ls.length)schedule.append(el('div','予定なし','mut'));for(const l of ls.slice(0,15)){const row=el('div',undefined,'profileline');row.append(el('span',`${l.date} ${l.start}〜${tm(mins(l.start)+ +l.duration)} ${l.kind==='move'?'（振替）':''} ${l.provider?providerName(l.provider):''}`));const editBtn=el('button','編集');editBtn.onclick=()=>edit(l,'lesson');row.append(editBtn);schedule.append(row)}const addBtn=el('button','＋ この生徒のレッスンを追加','primary');addBtn.style.marginTop='10px';addBtn.onclick=()=>{edit({who:p.id,date:today,start:'10:00',duration:60},'new')};schedule.append(addBtn);box.append(schedule);
  const availability=el('div',undefined,'profileblock');availability.append(el('h3','レッスン可能時間'));availability.append(el('p','曜日ごとの希望時間。カレンダーの授業とは別に保存します。','mut'));const table=el('div',undefined,'availability');table.append(el('span',''));dayNames.forEach(n=>table.append(el('span',n,'days')));table.append(el('span','可能'));const slots=p.availability||{};for(let i=0;i<7;i++){const check=el('input');check.type='checkbox';check.checked=!!slots[i];check.onchange=()=>change(()=>{p.availability=p.availability||{};if(check.checked)p.availability[i]=p.availability[i]||['09:00','18:00'];else delete p.availability[i]});table.append(check)}for(const [index,word] of ['開始','終了'].entries()){table.append(el('span',word,'mut'));for(let i=0;i<7;i++){const select=el('select');for(let m=540;m<=1380;m+=30)select.add(new Option(tm(m),tm(m)));select.value=slots[i]?.[index]||(index?'18:00':'09:00');select.disabled=!slots[i];select.onchange=()=>change(()=>{p.availability=p.availability||{};p.availability[i]=p.availability[i]||['09:00','18:00'];p.availability[i][index]=select.value});table.append(select)}}availability.append(table);box.append(availability);
- const relatives=el('div',undefined,'profileblock');relatives.append(el('h3','家族・グループ'));let related=p.family?data.people.filter(x=>x.id!==p.id&&x.family===p.family):[];if(related.length){related.forEach(x=>{let b=el('button',x.name);b.onclick=()=>{selectedPerson=x.id;renderHome()};relatives.append(b)})}else relatives.append(el('div','同じ家族タグの生徒はまだいません','mut'));box.append(relatives);
+ renderRelations(box,p);
  const note=el('div',undefined,'profileblock');note.append(el('h3','先生用メモ'));const area=el('textarea');area.placeholder='レッスン内容・注意事項など';area.value=p.note||'';area.onchange=()=>change(()=>p.note=area.value);note.append(area);box.append(note);
 }
 $('tabhome').onclick=()=>setPage('home');$('tabcalendar').onclick=()=>setPage('calendar');$('homeadd').onclick=()=>{let n=prompt('生徒名');if(n?.trim())change(()=>{const p={id:uid(),name:n.trim(),team:'個人'};data.people.push(p);selectedPerson=p.id})};$('homesearch').oninput=renderHome;document.querySelectorAll('.filterrow button').forEach(b=>b.onclick=()=>{homeFilter=b.dataset.filter;document.querySelectorAll('.filterrow button').forEach(x=>x.classList.toggle('on',x===b));renderHome()});
@@ -227,7 +233,7 @@ function openRegistration(id=null){
  $('regtitle').textContent=p?'登録情報を編集':'生徒登録';
  $('regtype').value=p?.team==='グループ'?'グループ':'個人';
  $('regname').value=p?.name||'';$('regkana').value=p?.kana||'';
- $('regfamily').value=p?.family||'';$('regtarget').value=p?.target||4;
+ renderFamilyChoices(p);renderPlanEditor(p);
  $('regpayment').value=p?.payment||'未設定';$('regcontact').value=p?.contact||'';$('regnote').value=p?.note||'';
  $('regdelete').hidden=!p;$('regstatus').textContent='';
  registrationSlots();
@@ -241,10 +247,10 @@ function openRegistration(id=null){
   const label=document.createElement('label'),ck=document.createElement('input');ck.type='checkbox';ck.value=x.id;ck.checked=members.has(x.id);
   label.append(ck,document.createTextNode(x.name));wrap.append(label);
  }
- $('regmemberswrap').hidden=$('regtype').value!=='グループ';
+ $('regmemberswrap').hidden=$('regtype').value!=='グループ';$('regfamilylinks').parentElement.hidden=$('regtype').value==='グループ';
  setPage('register');
 }
-$('regtype').onchange=()=>{$('regmemberswrap').hidden=$('regtype').value!=='グループ'};
+$('regtype').onchange=()=>{const group=$('regtype').value==='グループ';$('regmemberswrap').hidden=!group;$('regfamilylinks').parentElement.hidden=group};
 $('regback').onclick=$('regcancel').onclick=()=>setPage('home');
 $('tabregister').onclick=()=>openRegistration();
 $('regweekdays').onclick=()=>{for(let i=0;i<5;i++){const c=document.querySelector(`[data-regday="${i}"]`);c.checked=true;c.onchange()}};
@@ -260,18 +266,23 @@ $('regform').onsubmit=e=>{
   availability[i]=[a,b];
  }
  const kind=$('regtype').value,existing=regEditing?personById(regEditing):null;
- const fields={name:n,team:kind,kana:$('regkana').value.trim(),family:$('regfamily').value.trim(),target:+$('regtarget').value||4,payment:$('regpayment').value,contact:$('regcontact').value.trim(),note:$('regnote').value,availability};
+ if(kind==='グループ'&&readPlans().some(x=>x.provider==='group:'+regEditing)){$('regstatus').textContent='グループ自身を担当には選べません';return}
+ const chosenFamily=[...$('regfamilylinks').querySelectorAll('input:checked')].map(c=>c.value);
+ const fields={name:n,team:kind,kana:$('regkana').value.trim(),plans:readPlans(),payment:$('regpayment').value,contact:$('regcontact').value.trim(),note:$('regnote').value,availability};
+ if(fields.plans.some(x=>!Number.isFinite(x.minutes)||x.minutes<=0||!Number.isInteger(x.count)||x.count<1||x.count>31)){$('regstatus').textContent='時間と月の回数を確認してください';return}
  if(kind==='グループ')fields.members=[...$('regmembers').querySelectorAll('input:checked')].map(c=>c.value);
  if(data.people.some(x=>x.id!==regEditing&&x.name===n&&x.team===kind)&&!confirm('同じ名前・種別の登録があります。続けますか？'))return;
  change(()=>{if(existing){Object.assign(existing,fields);if(kind!=='グループ')delete existing.members;selectedPerson=existing.id}
- else{const p={id:uid(),...fields};data.people.push(p);selectedPerson=p.id}});
+ else{const p={id:uid(),...fields};data.people.push(p);selectedPerson=p.id}
+  linkFamily(selectedPerson,kind==='グループ'?[]:chosenFamily);syncGroupMembership(selectedPerson);
+ });
  setPage('home');
 };
 $('regdelete').onclick=()=>{
  const p=regEditing?personById(regEditing):null;if(!p)return;
  const used=data.lessons.filter(l=>l.who===p.id).length+data.tray.filter(t=>t.who===p.id).length;
  if(!confirm(p.name+' を削除しますか？'+(used?'\\n関連するレッスン・未編成予定 '+used+' 件も削除されます。':'')))return;
- change(()=>{data.people=data.people.filter(x=>x.id!==p.id);data.lessons=data.lessons.filter(x=>x.who!==p.id);data.tray=data.tray.filter(x=>x.who!==p.id);data.people.forEach(x=>{if(Array.isArray(x.members))x.members=x.members.filter(id=>id!==p.id)});selectedPerson=data.people[0]?.id||null});
+ change(()=>{data.people=data.people.filter(x=>x.id!==p.id);data.lessons=data.lessons.filter(x=>x.who!==p.id);data.tray=data.tray.filter(x=>x.who!==p.id);data.people.forEach(x=>{if(Array.isArray(x.members))x.members=x.members.filter(id=>id!==p.id);if(Array.isArray(x.familyIds))x.familyIds=x.familyIds.filter(id=>id!==p.id)});selectedPerson=data.people[0]?.id||null});
  regEditing=null;setPage('home');
 };
 $('homeadd').onclick=()=>openRegistration();
@@ -318,7 +329,7 @@ function renderMonth(){
   const time=document.createElement('span');time.className='agendatime';time.textContent=l.start+'〜'+tm(mins(l.start)+ +l.duration);
   const info=document.createElement('div');info.className='agendainfo';
   const title=document.createElement('strong');title.textContent=name(l.who)+(cc.has(l.id)?' ⚠ 重複':'');
-  const detail=document.createElement('small');detail.textContent=(l.kind==='move'?'振替':'固定')+' · '+l.duration+'分'+(l.memo?' · '+l.memo:'');
+  const detail=document.createElement('small');detail.textContent=(l.kind==='move'?'振替':'固定')+' · '+l.duration+'分'+(l.provider?' · '+providerName(l.provider):'')+(l.memo?' · '+l.memo:'');
   info.append(title,detail);const b=document.createElement('button');b.textContent='編集';b.onclick=()=>edit(l,'lesson');
   row.append(time,info,b);agenda.append(row);
  }
@@ -328,6 +339,96 @@ $('monthprev').onclick=()=>monthShift(-1);$('monthnext').onclick=()=>monthShift(
 $('monthnow').onclick=()=>{monthCursor=ds(new Date()).slice(0,7);monthSelected=ds(new Date());renderMonth()};
 $('monthadd').onclick=()=>edit({date:monthSelected,start:'10:00',duration:60,kind:'fixed'},'new');
 $('monthweeklink').onclick=()=>{week=monday(day(monthSelected));setPage('calendar')};
+
+// Provider references use stable IDs so renaming a group keeps its links.
+function providerOptions(){
+ return [...(data.teachers||[]).map(t=>({value:'teacher:'+t.id,label:t.name+'先生'})),...data.people.filter(p=>p.team==='グループ').map(p=>({value:'group:'+p.id,label:p.name+'（グループ）'}))];
+}
+function providerName(value){
+ const [kind,id]=String(value||'').split(':');
+ if(kind==='teacher'){const t=(data.teachers||[]).find(t=>t.id===id);return t?t.name+'先生':'未登録の先生'}
+ if(kind==='group')return (personById(id)?.name||'削除済みグループ')+'（グループ）';
+ return '担当未設定';
+}
+function fillProviders(select,value=''){
+ select.replaceChildren(new Option('担当を選択', ''));
+ for(const option of providerOptions())select.add(new Option(option.label,option.value));
+ if(value&&![...select.options].some(o=>o.value===value))select.add(new Option(providerName(value),value));
+ select.value=value;
+}
+function plansFor(p){
+ if(Array.isArray(p?.plans))return p.plans;
+ // Legacy monthly counts remain visible until a teacher is selected.
+ return p?[{provider:'',minutes:60,count:+p.target||4}]:[];
+}
+function addPlanRow(plan={provider:'',minutes:60,count:4}){
+ const row=el('div',undefined,'planrow');
+ const providerLabel=el('label','先生・グループ'),select=el('select');select.className='planprovider';fillProviders(select,plan.provider);providerLabel.append(select);
+ const timeLabel=el('label','1回の時間'),time=el('select');time.className='planminutes';
+ for(const m of [...new Set([15,30,45,60,90,120,150,180,+plan.minutes||60])].sort((a,b)=>a-b))time.add(new Option((m/60)+'H',m));
+ time.value=plan.minutes||60;timeLabel.append(time);
+ const countLabel=el('label','月の回数'),count=el('input');count.type='number';count.className='plancount';count.min='1';count.max='31';count.required=true;count.value=plan.count||4;countLabel.append(count);
+ const remove=el('button','削除');remove.type='button';remove.onclick=()=>row.remove();
+ row.append(providerLabel,timeLabel,countLabel,remove);$('regplans').append(row);
+}
+function readPlans(){return [...$('regplans').children].map(row=>({provider:row.querySelector('.planprovider').value,minutes:+row.querySelector('.planminutes').value,count:+row.querySelector('.plancount').value}))}
+function renderPlanEditor(p){$('regplans').replaceChildren();plansFor(p).forEach(addPlanRow);if(!$('regplans').children.length)addPlanRow()}
+function familyOf(p){
+ if(!p||p.team==='グループ')return [];
+ return data.people.filter(x=>x.team!=='グループ'&&x.id!==p.id&&(p.familyIds?.includes(x.id)||x.familyIds?.includes(p.id)||(p.family&&x.family===p.family)));
+}
+function renderFamilyChoices(p){
+ const root=$('regfamilylinks'),ids=new Set(familyOf(p).map(x=>x.id));root.replaceChildren();
+ for(const x of data.people.filter(x=>x.team!=='グループ'&&x.id!==p?.id)){
+  const label=el('label'),check=el('input');check.type='checkbox';check.value=x.id;check.checked=ids.has(x.id);label.append(check,document.createTextNode(x.name));root.append(label);
+ }
+}
+function linkFamily(personId,chosen){
+ const person=personById(personId),old=familyOf(person);
+ // Preserve the old family's other relationships while detaching this person.
+ for(const other of old){other.familyIds=familyOf(other).filter(x=>x.id!==personId).map(x=>x.id)}
+ delete person.family;person.familyIds=[];
+ for(const other of old)delete other.family;
+ const ids=new Set([personId]);
+ for(const id of chosen){const other=personById(id);if(other&&other.team!=='グループ'){ids.add(id);familyOf(other).forEach(x=>ids.add(x.id))}}
+ for(const id of ids){const member=personById(id);if(member){member.familyIds=[...ids].filter(x=>x!==id);delete member.family}}
+}
+function syncGroupMembership(personId){
+ const person=personById(personId);
+ if(person.team==='グループ'){
+  // Explicitly removing a member also removes that student's linked group plan.
+  for(const student of data.people)if(!person.members?.includes(student.id)&&Array.isArray(student.plans))student.plans=student.plans.filter(x=>x.provider!=='group:'+personId);
+  return;
+ }
+ for(const plan of person.plans||[]){if(!plan.provider.startsWith('group:'))continue;const group=personById(plan.provider.slice(6));if(group?.team==='グループ')group.members=[...new Set([...(group.members||[]),personId])]}
+}
+function renderBasicInfo(box,p){
+ const section=el('div',undefined,'profileblock');section.append(el('h3','基本情報'));
+ const list=el('div',undefined,'planlist');
+ for(const plan of plansFor(p)){
+  const line=el('div',undefined,'planline');const month=ds(new Date()).slice(0,7);const assigned=lessonOf(p).filter(l=>l.date.startsWith(month)&&((plan.provider&&l.provider===plan.provider)||(plan.provider?.startsWith('group:')&&l.who===plan.provider.slice(6))));line.append(el('strong',providerName(plan.provider)),el('span',(plan.minutes/60)+'H × 月'+plan.count+'回'),el('small',plan.provider?'今月の予定 '+assigned.length+' / '+plan.count+'回':'担当を設定してください','mut'));list.append(line);
+ }
+ if(!list.children.length)list.append(el('p','担当レッスンは未登録です','mut'));
+ section.append(list);const pay=el('p','支払い方法：'+(p.payment||'未設定'));section.append(pay);
+ const edit=el('button','担当・時間・回数を編集');edit.onclick=()=>openRegistration(p.id);section.append(edit);box.append(section);
+}
+function renderRelations(box,p){
+ const section=el('div',undefined,'profileblock');
+ const addLinks=(title,people)=>{section.append(el('h3',title));const row=el('div',undefined,'relationlinks');for(const person of people){const b=el('button',person.name);b.onclick=()=>{selectedPerson=person.id;renderHome()};row.append(b)}if(!people.length)row.append(el('p','未登録','mut'));section.append(row)};
+ if(p.team==='グループ')addLinks('グループメンバー',data.people.filter(x=>p.members?.includes(x.id)));
+ else{addLinks('家族',familyOf(p));addLinks('所属グループ',data.people.filter(g=>g.team==='グループ'&&g.members?.includes(p.id)))}
+ const edit=el('button',p.team==='グループ'?'メンバーを選択':'家族を選択');edit.onclick=()=>openRegistration(p.id);section.append(edit);box.append(section);
+}
+$('regplanadd').onclick=()=>addPlanRow();
+$('regteacheradd').onclick=()=>{
+ if(!cloudReady){alert('ログインしてから操作してください');return}
+ const answer=prompt('先生の名前（「先生」は省略できます）');if(!answer?.trim())return;
+ const name=answer.trim().replace(/先生$/,'').trim();if(!name)return;
+ const existing=(data.teachers||[]).find(t=>t.name===name);let id=existing?.id;
+ if(!existing){id=uid();change(()=>{data.teachers=data.teachers||[];data.teachers.push({id,name})})}
+ for(const select of $('regplans').querySelectorAll('.planprovider'))fillProviders(select,select.value);
+ const empty=[...$('regplans').querySelectorAll('.planprovider')].find(s=>!s.value);if(empty)empty.value='teacher:'+id;
+};
 
 setPage('home');
 </script><script id="theme-script">
