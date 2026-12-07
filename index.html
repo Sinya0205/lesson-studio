@@ -96,7 +96,7 @@ html[data-theme="dark"] #cloud-gate button{background:var(--accent)}
 <div class="monthgrid" id="monthgrid"></div>
 <div class="monthdetail"><div class="monthdetailhead"><h3 id="monthdaytitle"></h3><button id="monthweeklink">この週を表示</button></div><div id="monthagenda"></div></div>
 </section><section id="registerpage" class="panel registerpage homehide">
- <div class="reghead"><div><h2 id="regtitle">生徒登録</h2><p class="mut">先生用の登録画面。生徒・グループの基本情報と可能時間をまとめて登録できます。</p></div><div class="regnavigation"><button id="regprevious" type="button">← 前の生徒</button><span id="regposition" class="mut"></span><button id="regnext" type="button">次の生徒 →</button><button id="regback" type="button">生徒管理へ</button></div></div>
+ <div class="reghead"><div><h2 id="regtitle">生徒登録</h2><p class="mut">先生用の登録画面。生徒・グループの基本情報と可能時間をまとめて登録できます。</p></div><div class="regnavigation"><button id="regprevious" type="button" title="前の生徒（キーボード ←）" aria-keyshortcuts="ArrowLeft">← 前の生徒</button><span id="regposition" class="mut"></span><button id="regnext" type="button" title="次の生徒（キーボード →）" aria-keyshortcuts="ArrowRight">次の生徒 →</button><button id="regback" type="button">生徒管理へ</button></div></div>
  <form id="regform"><div class="reggrid">
  <div class="regsection"><h3>基本情報</h3><div class="regfields">
  <label>登録種別<select id="regtype"><option value="個人">個人レッスン</option><option value="グループ">グループレッスン</option></select></label>
@@ -503,6 +503,17 @@ $('hometeacheradd').onclick=openTeacherRegistry;
 $('regteacheradd').onclick=openTeacherRegistry;
 $('homegroupadd').onclick=()=>{if(openRegistration()===false)return;$('regtype').value='グループ';$('regtype').onchange();regCleanState=registrationSnapshot();renderRegistrationNav()};
 $('regprevious').onclick=()=>stepRegistration(-1);$('regnext').onclick=()=>stepRegistration(1);
+
+document.addEventListener('keydown',event=>{
+ if(currentPage!=='register'||(event.key!=='ArrowLeft'&&event.key!=='ArrowRight'))return;
+ if(event.defaultPrevented||event.repeat||event.isComposing||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
+ if(document.querySelector('dialog[open]'))return;
+ const target=event.target;
+ if(target instanceof Element&&target.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"]),[role="textbox"],[role="combobox"],[role="slider"]'))return;
+ event.preventDefault();
+ stepRegistration(event.key==='ArrowLeft'?-1:1);
+});
+
 window.addEventListener('beforeunload',event=>{if(currentPage==='register'&&registrationSnapshot()!==regCleanState){event.preventDefault();event.returnValue=''}});
 
 setPage('home');
