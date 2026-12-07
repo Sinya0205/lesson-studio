@@ -80,14 +80,23 @@ html[data-theme="dark"] #cloud-gate button{background:var(--accent)}
 .planlist{display:grid;gap:8px}.planline{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px;background:var(--surface);border-radius:8px}
 .relationlinks{display:flex;gap:8px;flex-wrap:wrap}.memberchecks:empty::after{content:"選択できる生徒はまだいません";color:var(--mut);font-size:12px}.memberchecks label{overflow-wrap:anywhere;min-width:0}
 @media(max-width:600px){.planrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}.planrow label:first-child{grid-column:1/-1}.planrow select,.planrow input{font-size:16px}.memberchecks{grid-template-columns:1fr}}
-</style></head><body><header><h1>LESSON studio <small class="mut">v0.8 · Teacher</small></h1><button id="themeToggle" type="button" aria-label="ダークモード切替">🌙 ダーク</button><button id="undo">↶ Undo</button><button id="save">JSON保存</button><button id="load">JSON読込</button><button onclick="print()">印刷 / PDF</button></header><nav class="tabs"><button id="tabhome" class="active" type="button">生徒管理</button><button id="tabcalendar" type="button">週間カレンダー</button><button id="tabmonth" type="button">月間予定</button><button id="tabregister" type="button">生徒登録</button></nav><section id="home" class="home panel"><div class="homeintro"><div><h2>生徒管理</h2><p class="mut">生徒を選択すると、現在の予定・可能予定・レッスン回数を確認できます。</p></div><button id="homeadd" class="primary">＋ 生徒登録</button></div><div class="homegrid"><div class="homelist"><input id="homesearch" placeholder="🔎 生徒名で検索" aria-label="生徒検索"><div class="filterrow"><button data-filter="all" class="on">全員</button><button data-filter="個人">個人</button><button data-filter="グループ">グループ</button></div><div id="homemembers"></div></div><div id="profile" class="profile"></div></div></section><section id="monthpage" class="panel monthpage homehide">
+</style><style id="lesson-roster-layout">
+.homegrid{grid-template-columns:240px minmax(0,1fr) 240px;align-items:start}.homeaddactions{display:flex;gap:7px;flex-wrap:wrap}.homeaddactions button{min-height:42px}
+.member{padding:4px;gap:6px}.membername{flex:1;min-width:0;text-align:left;background:transparent!important;border:0;padding:10px 4px;color:inherit!important;overflow-wrap:anywhere}.membername span{display:block}.membername small{white-space:nowrap}.rostermark{flex-shrink:0;width:40px;min-height:42px;font-size:20px;padding:4px}.member.active .membername{font-weight:700}
+.marktitle{font-size:13px;margin:12px 0 7px}.markgroups{display:flex;gap:5px;flex-wrap:wrap}.markgroups button{min-height:38px;padding:6px 9px}.markgroups .on{background:var(--accent)!important;color:white!important}
+.weekdayrail{min-width:0;border:1px solid var(--bd);border-radius:12px;padding:12px;background:var(--card)}.weekdayrail h2{margin:0 0 8px}.weekdaybuttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.weekdaybuttons button{min-height:42px}.weekdaybuttons .active{background:var(--accent)!important;color:white!important}.weekdaylist{padding-left:20px;margin:8px 0;max-height:65vh;overflow:auto}.weekdaylist li{padding:8px 0;border-bottom:1px solid var(--bd)}.weekdaylist small{display:block;overflow-wrap:anywhere;font-size:11px;line-height:1.7;color:var(--mut)}.weekdayperson{padding:4px 0;text-align:left;border:0;background:transparent!important;text-decoration:underline;min-height:36px}
+.regnavigation{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.regnavigation button{min-height:42px}button:disabled{cursor:not-allowed;opacity:.55}.profile .availability{overflow-x:auto;grid-template-columns:40px repeat(7,minmax(58px,1fr));padding-bottom:8px}
+#teacherform{margin:15px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:end}#teacherform label{flex:1;min-width:140px}#teachername{display:block;width:100%;margin-top:6px}#teacherstatus{flex-basis:100%}
+@media(min-width:801px) and (max-width:1200px){.homegrid{grid-template-columns:220px minmax(0,1fr)}.weekdayrail{grid-column:1/-1}.weekdaybuttons{grid-template-columns:repeat(7,minmax(0,1fr))}.profilecards{grid-template-columns:1fr}}
+@media(max-width:800px){.homegrid{grid-template-columns:minmax(0,1fr)}.weekdayrail{grid-column:auto}.weekdaybuttons{grid-template-columns:repeat(4,minmax(0,1fr))}.homelist{max-height:360px}.regnavigation{width:100%}.regnavigation button{flex:1}.regnavigation #regback{flex-basis:100%}#teachername{font-size:16px}.homeaddactions{width:100%}.homeaddactions button{flex:1}.weekdaylist{max-height:50vh}}
+</style></head><body><header><h1>LESSON studio <small class="mut">v0.8 · Teacher</small></h1><button id="themeToggle" type="button" aria-label="ダークモード切替">🌙 ダーク</button><button id="undo">↶ Undo</button><button id="save">JSON保存</button><button id="load">JSON読込</button><button onclick="print()">印刷 / PDF</button></header><nav class="tabs"><button id="tabhome" class="active" type="button">生徒管理</button><button id="tabcalendar" type="button">週間カレンダー</button><button id="tabmonth" type="button">月間予定</button><button id="tabregister" type="button">生徒登録</button></nav><section id="home" class="home panel"><div class="homeintro"><div><h2>生徒管理</h2><p class="mut">生徒を選択すると、現在の予定・可能予定・レッスン回数を確認できます。</p></div><div class="actionrow homeaddactions"><button id="hometeacheradd" type="button">＋ 先生登録</button><button id="homegroupadd" type="button">＋ グループ登録</button><button id="homeadd" class="primary">＋ 生徒登録</button></div></div><div class="homegrid"><div class="homelist"><input id="homesearch" placeholder="🔎 生徒名で検索" aria-label="生徒検索"><div class="filterrow"><button data-filter="all" class="on">全員</button><button data-filter="個人">個人</button><button data-filter="グループ">グループ</button></div><h3 class="marktitle">マーク別グループ</h3><div id="markgroups" class="markgroups"></div><p id="markgroupstatus" class="mut" aria-live="polite"></p><div id="homemembers"></div></div><div id="profile" class="profile"></div><aside class="weekdayrail" aria-label="曜日別レッスン予定"><h2>曜日別の予定</h2><p class="mut">登録済み予定の全期間が対象です。グループのメンバーも含みます。</p><div id="weekdaybuttons" class="weekdaybuttons"></div><div id="weekdayresults" aria-live="polite"></div></aside></div></section><section id="monthpage" class="panel monthpage homehide">
 <div class="monthbar"><div><h2>月間スケジュール</h2><p class="mut">登録済みレッスンを日付ごとに確認。日付を押すと、その日の予定を編集できます。</p></div><div class="monthnav"><button id="monthprev">‹ 前月</button><button id="monthnow">今月</button><button id="monthnext">翌月 ›</button></div></div>
 <div class="monthstats" id="monthstats"></div><div class="monthheading"><h3 id="monthtitle"></h3><button id="monthadd" class="primary">＋ 予定を追加</button></div>
 <div class="monthweek"><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span><span>日</span></div>
 <div class="monthgrid" id="monthgrid"></div>
 <div class="monthdetail"><div class="monthdetailhead"><h3 id="monthdaytitle"></h3><button id="monthweeklink">この週を表示</button></div><div id="monthagenda"></div></div>
 </section><section id="registerpage" class="panel registerpage homehide">
- <div class="reghead"><div><h2 id="regtitle">生徒登録</h2><p class="mut">先生用の登録画面。生徒・グループの基本情報と可能時間をまとめて登録できます。</p></div><button id="regback" type="button">← 生徒管理へ</button></div>
+ <div class="reghead"><div><h2 id="regtitle">生徒登録</h2><p class="mut">先生用の登録画面。生徒・グループの基本情報と可能時間をまとめて登録できます。</p></div><div class="regnavigation"><button id="regprevious" type="button">← 前の生徒</button><span id="regposition" class="mut"></span><button id="regnext" type="button">次の生徒 →</button><button id="regback" type="button">生徒管理へ</button></div></div>
  <form id="regform"><div class="reggrid">
  <div class="regsection"><h3>基本情報</h3><div class="regfields">
  <label>登録種別<select id="regtype"><option value="個人">個人レッスン</option><option value="グループ">グループレッスン</option></select></label>
@@ -100,7 +109,7 @@ html[data-theme="dark"] #cloud-gate button{background:var(--accent)}
  <label class="regwide">先生用メモ<textarea id="regnote" rows="4" maxlength="2000" placeholder="指導内容、注意事項など"></textarea></label>
  </div><div id="regmemberswrap" hidden><h3>グループのメンバー</h3><p class="mut">登録済みの個人生徒から選択できます。</p><div id="regmembers" class="memberchecks"></div></div></div>
  <div class="regsection"><h3>レッスン可能時間</h3><p class="mut">曜日ごとに設定。30分刻みで選べます。未選択の曜日は「不可」です。</p><div id="regslots" class="regslots"></div><div class="regactions"><button type="button" id="regweekdays">平日を選択</button><button type="button" id="regclear">全て解除</button></div></div>
- </div><div class="regfooter"><span id="regstatus" class="mut" role="status"></span><div class="regactions"><button type="button" id="regcancel">キャンセル</button><button type="button" id="regdelete" class="warn" hidden>この登録を削除</button><button type="submit" class="primary">保存して生徒管理へ</button></div></div></form></section><div id="calendarpage" class="layout"><aside class="panel"><h2>生徒・グループ</h2><input id="search" placeholder="氏名検索" style="width:100%"><div id="people"></div><p><button id="addperson">＋ 生徒</button> <button id="addgroup">＋ グループ</button></p><h2>未編成トレー</h2><div class="mut">ドラッグで配置、タップでも編集可能</div><div id="tray" class="tray"></div><p class="mut">カレンダーの空白をタップして追加。授業をドラッグすると配置予定枠を表示。通常は30分刻み、自由設置は5分刻み。重複は赤枠で警告。変更はこの端末に自動保存。</p></aside><main class="panel"><div class="bar"><button id="prev">‹ 前週</button><button id="today">今週</button><button id="next">翌週 ›</button><strong id="range"></strong><label style="display:flex;align-items:center;gap:5px;white-space:nowrap"><input type="checkbox" id="free" style="width:17px;height:17px">自由設置（5分刻み）</label><button id="add" class="primary">＋ レッスン</button></div><div id="stats" class="stats"></div><div class="scroll"><div id="calendar" class="calendar"></div></div><p id="warnings" class="warn"></p></main></div></div><dialog class="dialog" id="dlg"><h2>レッスン編集</h2><form id="form"><div class="fields"><label class="wide">生徒・グループ<select id="who"></select></label><label class="wide">担当（先生・グループ）<select id="lessonprovider"></select></label><label>日付<input type="date" id="date" required></label><label>開始<input type="time" id="start" step="300" required></label><label>時間<select id="duration"><option>30</option><option>45</option><option selected>60</option><option>90</option><option>120</option></select></label><label>種類<select id="kind"><option value="fixed">固定</option><option value="move">振替</option></select></label><label class="wide">メモ<input id="memo"></label></div><div class="foot"><button type="button" id="del" class="warn">削除</button><button type="button" onclick="dlg.close()">キャンセル</button><button class="primary">保存</button></div></form></dialog><input type="file" id="file" accept=".json" hidden><script>
+ </div><div class="regfooter"><span id="regstatus" class="mut" role="status"></span><div class="regactions"><button type="button" id="regcancel">キャンセル</button><button type="button" id="regdelete" class="warn" hidden>この登録を削除</button><button type="submit" class="primary">保存して生徒管理へ</button></div></div></form></section><div id="calendarpage" class="layout"><aside class="panel"><h2>生徒・グループ</h2><input id="search" placeholder="氏名検索" style="width:100%"><div id="people"></div><p><button id="addperson">＋ 生徒</button> <button id="addgroup">＋ グループ</button></p><h2>未編成トレー</h2><div class="mut">ドラッグで配置、タップでも編集可能</div><div id="tray" class="tray"></div><p class="mut">カレンダーの空白をタップして追加。授業をドラッグすると配置予定枠を表示。通常は30分刻み、自由設置は5分刻み。重複は赤枠で警告。変更はこの端末に自動保存。</p></aside><main class="panel"><div class="bar"><button id="prev">‹ 前週</button><button id="today">今週</button><button id="next">翌週 ›</button><strong id="range"></strong><label style="display:flex;align-items:center;gap:5px;white-space:nowrap"><input type="checkbox" id="free" style="width:17px;height:17px">自由設置（5分刻み）</label><button id="add" class="primary">＋ レッスン</button></div><div id="stats" class="stats"></div><div class="scroll"><div id="calendar" class="calendar"></div></div><p id="warnings" class="warn"></p></main></div></div><dialog class="dialog" id="dlg"><h2>レッスン編集</h2><form id="form"><div class="fields"><label class="wide">生徒・グループ<select id="who"></select></label><label class="wide">担当（先生・グループ）<select id="lessonprovider"></select></label><label>日付<input type="date" id="date" required></label><label>開始<input type="time" id="start" step="300" required></label><label>時間<select id="duration"><option>30</option><option>45</option><option selected>60</option><option>90</option><option>120</option></select></label><label>種類<select id="kind"><option value="fixed">固定</option><option value="move">振替</option></select></label><label class="wide">メモ<input id="memo"></label></div><div class="foot"><button type="button" id="del" class="warn">削除</button><button type="button" onclick="dlg.close()">キャンセル</button><button class="primary">保存</button></div></form></dialog><dialog class="dialog" id="teachersdialog"><div class="profilehead"><h2>先生登録</h2><button id="teachersclose" type="button">閉じる</button></div><form id="teacherform"><label>先生の名前<input id="teachername" required maxlength="80" autocomplete="off" placeholder="例：柴田"></label><button class="primary" type="submit">＋ 登録</button><p id="teacherstatus" class="mut" role="status"></p></form><div id="teacherlist"></div></dialog><input type="file" id="file" accept=".json" hidden><script>
 const $=id=>document.getElementById(id),pad=n=>String(n).padStart(2,'0'),ds=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,day=s=>new Date(s+'T12:00:00'),plus=(s,n)=>{let d=day(s);d.setDate(d.getDate()+n);return ds(d)},monday=d=>{let x=new Date(d);x.setDate(x.getDate()-(x.getDay()+6)%7);return ds(x)},mins=s=>{let [h,m]=s.split(':').map(Number);return h*60+m},tm=m=>`${pad(Math.floor(m/60))}:${pad(m%60)}`,uid=()=>Math.random().toString(36).slice(2)+Date.now().toString(36);let week=monday(new Date()),hist=[],editing=null,dragged=null,preview=null;const KEY='lesson-studio-prototype-v02';
 function sample(){let people=['山田','吉田','岡田','飯田','髙橋','橋本','佐藤','田中'].map(name=>({id:uid(),name,team:'個人'}));people.push({id:uid(),name:'ジュニアグループ',team:'グループ'});let rows=[[0,'10:00',60,0],[0,'15:00',60,3],[1,'11:00',45,1],[1,'16:00',60,2],[2,'13:00',90,8],[3,'10:30',60,4],[3,'18:00',60,5],[4,'14:00',60,6],[5,'11:00',45,7],[6,'16:00',60,0]];return {people,lessons:rows.map(([n,start,duration,i])=>({id:uid(),who:people[i].id,date:plus(week,n),start,duration,kind:'fixed',memo:''})),tray:[{id:uid(),who:people[2].id,duration:60,kind:'fixed'}]}}
 let data;try{data=JSON.parse(localStorage.getItem(KEY))}catch{}if(!data||!Array.isArray(data.people)||!Array.isArray(data.lessons)||!Array.isArray(data.tray))data=sample();const API='https://lesson-studio-api.truth-drunkenness.workers.dev';
@@ -195,10 +204,9 @@ let currentPage='home',selectedPerson=null,homeFilter='all',monthCursor=ds(new D
 const dayNames=['月','火','水','木','金','土','日'];
 function personById(id){return data.people.find(p=>p.id===id)}
 function lessonOf(p){return data.lessons.filter(l=>l.who===p.id||data.people.some(g=>g.id===l.who&&g.team==='グループ'&&g.members?.includes(p.id))).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start))}
-function setPage(page){currentPage=page;$('home').classList.toggle('homehide',page!=='home');$('calendarpage').classList.toggle('homehide',page!=='calendar');$('registerpage').classList.toggle('homehide',page!=='register');$('monthpage').classList.toggle('homehide',page!=='month');$('tabmonth').classList.toggle('active',page==='month');$('tabregister').classList.toggle('active',page==='register');$('tabhome').classList.toggle('active',page==='home');$('tabcalendar').classList.toggle('active',page==='calendar');if(page==='home')renderHome();else if(page==='calendar')render();else if(page==='month')renderMonth()}
+function setPage(page){if(page!==currentPage&&!allowRegistrationLeave())return false;currentPage=page;$('home').classList.toggle('homehide',page!=='home');$('calendarpage').classList.toggle('homehide',page!=='calendar');$('registerpage').classList.toggle('homehide',page!=='register');$('monthpage').classList.toggle('homehide',page!=='month');$('tabmonth').classList.toggle('active',page==='month');$('tabregister').classList.toggle('active',page==='register');$('tabhome').classList.toggle('active',page==='home');$('tabcalendar').classList.toggle('active',page==='calendar');if(page==='home')renderHome();else if(page==='calendar')render();else if(page==='month')renderMonth()}
 function el(tag,text,cls){let x=document.createElement(tag);if(text!==undefined)x.textContent=text;if(cls)x.className=cls;return x}
-function renderHome(){const query=$('homesearch').value.trim().toLocaleLowerCase(),list=data.people.filter(p=>(homeFilter==='all'||p.team===homeFilter)&&p.name.toLocaleLowerCase().includes(query));if(!data.people.some(p=>p.id===selectedPerson))selectedPerson=data.people[0]?.id||null;
- const members=$('homemembers');members.replaceChildren();for(const p of list){const b=el('button',undefined,'member'+(p.id===selectedPerson?' active':''));const text=el('span');text.append(el('strong',p.name),el('small',p.team==='グループ'?' · グループ':' · 個人'));b.append(text,el('span','›'));b.onclick=()=>{selectedPerson=p.id;renderHome()};members.append(b)}if(!list.length)members.append(el('div','該当する生徒はいません','empty'));
+function renderHome(){if(!data.people.some(p=>p.id===selectedPerson))selectedPerson=data.people[0]?.id||null;renderRoster();renderWeekdayRail();
  const box=$('profile');box.replaceChildren();const p=personById(selectedPerson);if(!p){box.append(el('div','生徒を登録すると、ここに情報が表示されます。','empty'));return}const ls=lessonOf(p),today=ds(new Date()),upcoming=ls.find(l=>l.date>=today),thisMonth=today.slice(0,7),monthCount=ls.filter(l=>l.date.startsWith(thisMonth)).length,target=plansFor(p).reduce((sum,x)=>sum+(+x.count||0),0);
  const head=el('div',undefined,'profilehead'),title=el('div');title.append(el('h2',p.name),el('span',p.team==='グループ'?'グループレッスン':'個人レッスン','mut'));head.append(title);const actions=el('div',undefined,'actionrow'),rename=el('button','名前変更');rename.onclick=()=>{const n=prompt('新しい名前',p.name);if(n?.trim())change(()=>p.name=n.trim())};const regedit=el('button','登録情報を編集');regedit.onclick=()=>openRegistration(p.id);actions.append(regedit);const goto=el('button','週間予定を見る');goto.onclick=()=>{if(upcoming)week=monday(day(upcoming.date));setPage('calendar')};actions.append(rename,goto);head.append(actions);box.append(head);
  const cards=el('div',undefined,'profilecards');for(const [label,value] of [['今月のレッスン',`${monthCount} / ${target}回`],['次回レッスン',upcoming?`${upcoming.date.slice(5)} ${upcoming.start}`:'未登録'],['登録済み予定',`${ls.length}件`]]){const c=el('div',undefined,'profilecard');c.append(el('span',label),el('strong',value));cards.append(c)}box.append(cards);
@@ -229,6 +237,7 @@ function registrationSlots(){
  }
 }
 function openRegistration(id=null){
+ if(!allowRegistrationLeave())return false;
  regEditing=id;const p=id?personById(id):null;
  $('regtitle').textContent=p?'登録情報を編集':'生徒登録';
  $('regtype').value=p?.team==='グループ'?'グループ':'個人';
@@ -248,7 +257,7 @@ function openRegistration(id=null){
   label.append(ck,document.createTextNode(x.name));wrap.append(label);
  }
  $('regmemberswrap').hidden=$('regtype').value!=='グループ';$('regfamilylinks').parentElement.hidden=$('regtype').value==='グループ';
- setPage('register');
+ setPage('register');regCleanState=registrationSnapshot();renderRegistrationNav();
 }
 $('regtype').onchange=()=>{const group=$('regtype').value==='グループ';$('regmemberswrap').hidden=!group;$('regfamilylinks').parentElement.hidden=group};
 $('regback').onclick=$('regcancel').onclick=()=>setPage('home');
@@ -276,18 +285,18 @@ $('regform').onsubmit=e=>{
  else{const p={id:uid(),...fields};data.people.push(p);selectedPerson=p.id}
   linkFamily(selectedPerson,kind==='グループ'?[]:chosenFamily);syncGroupMembership(selectedPerson);
  });
- setPage('home');
+ regCleanState=registrationSnapshot();setPage('home');
 };
 $('regdelete').onclick=()=>{
  const p=regEditing?personById(regEditing):null;if(!p)return;
  const used=data.lessons.filter(l=>l.who===p.id).length+data.tray.filter(t=>t.who===p.id).length;
  if(!confirm(p.name+' を削除しますか？'+(used?'\\n関連するレッスン・未編成予定 '+used+' 件も削除されます。':'')))return;
  change(()=>{data.people=data.people.filter(x=>x.id!==p.id);data.lessons=data.lessons.filter(x=>x.who!==p.id);data.tray=data.tray.filter(x=>x.who!==p.id);data.people.forEach(x=>{if(Array.isArray(x.members))x.members=x.members.filter(id=>id!==p.id);if(Array.isArray(x.familyIds))x.familyIds=x.familyIds.filter(id=>id!==p.id)});selectedPerson=data.people[0]?.id||null});
- regEditing=null;setPage('home');
+ regEditing=null;regCleanState=registrationSnapshot();setPage('home');
 };
 $('homeadd').onclick=()=>openRegistration();
 $('addperson').onclick=()=>openRegistration();
-$('addgroup').onclick=()=>{openRegistration();$('regtype').value='グループ';$('regtype').onchange()};
+$('addgroup').onclick=()=>{$('homegroupadd').click()};
 
 
 // 月間予定: 登録済み data.lessons をそのまま表示（新規の架空予定は追加しない）
@@ -420,15 +429,81 @@ function renderRelations(box,p){
  const edit=el('button',p.team==='グループ'?'メンバーを選択':'家族を選択');edit.onclick=()=>openRegistration(p.id);section.append(edit);box.append(section);
 }
 $('regplanadd').onclick=()=>addPlanRow();
-$('regteacheradd').onclick=()=>{
- if(!cloudReady){alert('ログインしてから操作してください');return}
- const answer=prompt('先生の名前（「先生」は省略できます）');if(!answer?.trim())return;
- const name=answer.trim().replace(/先生$/,'').trim();if(!name)return;
- const existing=(data.teachers||[]).find(t=>t.name===name);let id=existing?.id;
- if(!existing){id=uid();change(()=>{data.teachers=data.teachers||[];data.teachers.push({id,name})})}
- for(const select of $('regplans').querySelectorAll('.planprovider'))fillProviders(select,select.value);
- const empty=[...$('regplans').querySelectorAll('.planprovider')].find(s=>!s.value);if(empty)empty.value='teacher:'+id;
+// Mark groups are independent from lesson groups and do not change membership.
+const rosterMarks=['●','■','▲','★','◆'];
+let activeRosterMark='',activeWeekday=null,regCleanState='';
+function kanaKey(person){return (person.kana||person.name).normalize('NFKC').replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96))}
+function orderedRoster(query='',filter='all',mark=activeRosterMark){
+ return data.people.filter(p=>(filter==='all'||p.team===filter)&&((p.name+' '+(p.kana||'')).toLocaleLowerCase().includes(query.toLocaleLowerCase())))
+  .sort((a,b)=>(mark?(Number(b.mark===mark)-Number(a.mark===mark)):0)||kanaKey(a).localeCompare(kanaKey(b),'ja')||a.id.localeCompare(b.id));
+}
+function nextRosterMark(current){return ['',...rosterMarks][(['',...rosterMarks].indexOf(current||'')+1)%6]}
+function renderRoster(){
+ const query=$('homesearch').value.trim(),people=orderedRoster(query,homeFilter),root=$('homemembers');root.replaceChildren();
+ let headingShown=false;
+ for(const person of people){
+  if(activeRosterMark&&!headingShown&&person.mark!==activeRosterMark){root.append(el('p','その他の生徒・グループ','mut'));headingShown=true}
+  const row=el('div',undefined,'member'+(person.id===selectedPerson?' active':''));
+  const nameButton=el('button',undefined,'membername'),text=el('span');text.append(el('strong',person.name),el('small',person.team==='グループ'?' · グループ':' · 個人'));nameButton.append(text);nameButton.onclick=()=>{selectedPerson=person.id;renderHome()};
+  const mark=el('button',person.mark||'○','rostermark');mark.type='button';mark.title=person.name+'のマークを切り替え';mark.setAttribute('aria-label',person.name+'：'+(person.mark||'マークなし')+'。クリックで切り替え');mark.onclick=()=>change(()=>{person.mark=nextRosterMark(person.mark)});
+  row.append(nameButton,mark);root.append(row);
+ }
+ if(!people.length)root.append(el('div','該当する生徒はいません','empty'));
+ const controls=$('markgroups');controls.replaceChildren();
+ const all=el('button','50音順');all.type='button';all.className=!activeRosterMark?'on':'';all.setAttribute('aria-pressed',String(!activeRosterMark));all.onclick=()=>{activeRosterMark='';renderHome()};controls.append(all);
+ for(const symbol of rosterMarks){const count=data.people.filter(p=>p.mark===symbol).length,b=el('button',symbol+' '+count);b.type='button';b.className=activeRosterMark===symbol?'on':'';b.setAttribute('aria-label',symbol+'グループを先頭に表示（'+count+'人）');b.setAttribute('aria-pressed',String(activeRosterMark===symbol));b.onclick=()=>{activeRosterMark=activeRosterMark===symbol?'':symbol;renderHome()};controls.append(b)}
+ $('markgroupstatus').textContent=activeRosterMark?activeRosterMark+' のメンバーを先頭に表示中':'名前の右のマークを押すと ○→●→■→▲→★→◆→○ と切り替わります';
+}
+function lessonsForWeekday(index){
+ return data.people.filter(p=>p.team!=='グループ').map(person=>({person,lessons:lessonOf(person).filter(l=>(day(l.date).getDay()+6)%7===index)}))
+  .filter(row=>row.lessons.length).sort((a,b)=>a.lessons[0].start.localeCompare(b.lessons[0].start)||kanaKey(a.person).localeCompare(kanaKey(b.person),'ja'));
+}
+function renderWeekdayRail(){
+ const controls=$('weekdaybuttons');controls.replaceChildren();
+ dayNames.forEach((name,index)=>{const b=el('button',name+'曜日');b.type='button';b.className=activeWeekday===index?'active':'';b.setAttribute('aria-pressed',String(activeWeekday===index));b.onclick=()=>{activeWeekday=activeWeekday===index?null:index;renderWeekdayRail()};controls.append(b)});
+ const result=$('weekdayresults');result.replaceChildren();if(activeWeekday===null){result.append(el('p','曜日を選ぶと、その曜日にレッスン予定がある生徒を一覧表示します。','mut'));return}
+ const rows=lessonsForWeekday(activeWeekday);result.append(el('h3',dayNames[activeWeekday]+'曜日 · '+rows.length+'人'));
+ if(!rows.length){result.append(el('p','登録済みのレッスン予定はありません。','mut'));return}
+ const list=el('ul',undefined,'weekdaylist');for(const {person,lessons} of rows){const item=el('li'),b=el('button',person.name,'weekdayperson');b.onclick=()=>{selectedPerson=person.id;renderHome()};item.append(b);
+  for(const lesson of lessons){const group=personById(lesson.who);item.append(el('small',lesson.date+' '+lesson.start+'〜'+tm(mins(lesson.start)+ +lesson.duration)+(lesson.provider?' · '+providerName(lesson.provider):'')+(group?.team==='グループ'?' · '+group.name:'')))}
+  list.append(item)}result.append(list);
+}
+function registrationSnapshot(){
+ return JSON.stringify([...$('regform').querySelectorAll('input,select,textarea')].map(n=>[n.id,n.dataset,n.type==='checkbox'?n.checked:n.value]));
+}
+function allowRegistrationLeave(){return currentPage!=='register'||registrationSnapshot()===regCleanState||confirm('未保存の編集内容があります。保存せずに移動しますか？')}
+function registrationOrder(){const group=personById(regEditing)?.team==='グループ';return orderedRoster().filter(p=>(p.team==='グループ')===group)}
+function renderRegistrationNav(){
+ const people=registrationOrder(),index=people.findIndex(p=>p.id===regEditing);
+ $('regprevious').disabled=index<=0;$('regnext').disabled=index<0||index>=people.length-1;
+ $('regposition').textContent=index<0?'新規登録':(index+1)+' / '+people.length;
+}
+function stepRegistration(delta){
+ const people=registrationOrder(),index=people.findIndex(p=>p.id===regEditing),next=people[index+delta];
+ if(index>=0&&next)openRegistration(next.id);
+}
+function openTeacherRegistry(){
+ renderTeacherRegistry();$('teachersdialog').showModal();
+}
+function renderTeacherRegistry(){
+ const root=$('teacherlist');root.replaceChildren();
+ for(const teacher of data.teachers||[]){const row=el('div',undefined,'profileline');row.append(el('strong',teacher.name+'先生'));
+  const rename=el('button','名前変更');rename.type='button';rename.onclick=()=>{const value=prompt('先生の名前',teacher.name);if(!value?.trim())return;const name=value.trim().replace(/先生$/,'').trim();if(!name)return;if((data.teachers||[]).some(t=>t.id!==teacher.id&&t.name===name)){alert('同じ名前の先生が登録されています');return}change(()=>teacher.name=name);refreshProviderChoices();renderTeacherRegistry()};row.append(rename);root.append(row)}
+ if(!root.children.length)root.append(el('p','先生はまだ登録されていません。','mut'));
+}
+function refreshProviderChoices(){for(const select of $('regplans').querySelectorAll('.planprovider'))fillProviders(select,select.value);if($('dlg').open)fillProviders($('lessonprovider'),$('lessonprovider').value)}
+$('teacherform').onsubmit=e=>{
+ e.preventDefault();if(!cloudReady){alert('ログインしてから操作してください');return}
+ const name=$('teachername').value.trim().replace(/先生$/,'').trim();if(!name){$('teacherstatus').textContent='名前を入力してください';return}
+ if((data.teachers||[]).some(t=>t.name===name)){$('teacherstatus').textContent='同じ名前の先生が登録されています';return}
+ change(()=>{data.teachers=data.teachers||[];data.teachers.push({id:uid(),name})});refreshProviderChoices();$('teachername').value='';$('teacherstatus').textContent='登録しました';renderTeacherRegistry();
 };
+$('teachersclose').onclick=()=>$('teachersdialog').close();
+$('hometeacheradd').onclick=openTeacherRegistry;
+$('regteacheradd').onclick=openTeacherRegistry;
+$('homegroupadd').onclick=()=>{if(openRegistration()===false)return;$('regtype').value='グループ';$('regtype').onchange();regCleanState=registrationSnapshot();renderRegistrationNav()};
+$('regprevious').onclick=()=>stepRegistration(-1);$('regnext').onclick=()=>stepRegistration(1);
+window.addEventListener('beforeunload',event=>{if(currentPage==='register'&&registrationSnapshot()!==regCleanState){event.preventDefault();event.returnValue=''}});
 
 setPage('home');
 </script><script id="theme-script">
