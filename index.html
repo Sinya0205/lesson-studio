@@ -63,7 +63,80 @@ html[data-theme="dark"] a{color:#ff9b8f!important}
  </div><div class="regfooter"><span id="regstatus" class="mut" role="status"></span><div class="regactions"><button type="button" id="regcancel">キャンセル</button><button type="button" id="regdelete" class="warn" hidden>この登録を削除</button><button type="submit" class="primary">保存して生徒管理へ</button></div></div></form></section><div id="calendarpage" class="layout"><aside class="panel"><h2>生徒・グループ</h2><input id="search" placeholder="氏名検索" style="width:100%"><div id="people"></div><p><button id="addperson">＋ 生徒</button> <button id="addgroup">＋ グループ</button></p><h2>未編成トレー</h2><div class="mut">ドラッグで配置、タップでも編集可能</div><div id="tray" class="tray"></div><p class="mut">カレンダーの空白をタップして追加。授業をドラッグすると配置予定枠を表示。通常は30分刻み、自由設置は5分刻み。重複は赤枠で警告。変更はこの端末に自動保存。</p></aside><main class="panel"><div class="bar"><button id="prev">‹ 前週</button><button id="today">今週</button><button id="next">翌週 ›</button><strong id="range"></strong><label style="display:flex;align-items:center;gap:5px;white-space:nowrap"><input type="checkbox" id="free" style="width:17px;height:17px">自由設置（5分刻み）</label><button id="add" class="primary">＋ レッスン</button></div><div id="stats" class="stats"></div><div class="scroll"><div id="calendar" class="calendar"></div></div><p id="warnings" class="warn"></p></main></div></div><dialog class="dialog" id="dlg"><h2>レッスン編集</h2><form id="form"><div class="fields"><label class="wide">生徒・グループ<select id="who"></select></label><label>日付<input type="date" id="date" required></label><label>開始<input type="time" id="start" step="300" required></label><label>時間<select id="duration"><option>30</option><option>45</option><option selected>60</option><option>90</option><option>120</option></select></label><label>種類<select id="kind"><option value="fixed">固定</option><option value="move">振替</option></select></label><label class="wide">メモ<input id="memo"></label></div><div class="foot"><button type="button" id="del" class="warn">削除</button><button type="button" onclick="dlg.close()">キャンセル</button><button class="primary">保存</button></div></form></dialog><input type="file" id="file" accept=".json" hidden><script>
 const $=id=>document.getElementById(id),pad=n=>String(n).padStart(2,'0'),ds=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,day=s=>new Date(s+'T12:00:00'),plus=(s,n)=>{let d=day(s);d.setDate(d.getDate()+n);return ds(d)},monday=d=>{let x=new Date(d);x.setDate(x.getDate()-(x.getDay()+6)%7);return ds(x)},mins=s=>{let [h,m]=s.split(':').map(Number);return h*60+m},tm=m=>`${pad(Math.floor(m/60))}:${pad(m%60)}`,uid=()=>Math.random().toString(36).slice(2)+Date.now().toString(36);let week=monday(new Date()),hist=[],editing=null,dragged=null,preview=null;const KEY='lesson-studio-prototype-v02';
 function sample(){let people=['山田','吉田','岡田','飯田','髙橋','橋本','佐藤','田中'].map(name=>({id:uid(),name,team:'個人'}));people.push({id:uid(),name:'ジュニアグループ',team:'グループ'});let rows=[[0,'10:00',60,0],[0,'15:00',60,3],[1,'11:00',45,1],[1,'16:00',60,2],[2,'13:00',90,8],[3,'10:30',60,4],[3,'18:00',60,5],[4,'14:00',60,6],[5,'11:00',45,7],[6,'16:00',60,0]];return {people,lessons:rows.map(([n,start,duration,i])=>({id:uid(),who:people[i].id,date:plus(week,n),start,duration,kind:'fixed',memo:''})),tray:[{id:uid(),who:people[2].id,duration:60,kind:'fixed'}]}}
-let data;try{data=JSON.parse(localStorage.getItem(KEY))}catch{}if(!data||!Array.isArray(data.people)||!Array.isArray(data.lessons)||!Array.isArray(data.tray))data=sample();const persist=()=>localStorage.setItem(KEY,JSON.stringify(data)),change=fn=>{hist.push(JSON.stringify(data));fn();persist();render()},name=id=>data.people.find(p=>p.id===id)?.name||'未登録';
+let data;try{data=JSON.parse(localStorage.getItem(KEY))}catch{}if(!data||!Array.isArray(data.people)||!Array.isArray(data.lessons)||!Array.isArray(data.tray))data=sample();const API='https://lesson-studio-api.truth-drunkenness.workers.dev';
+let cloudToken='',cloudRevision=0,cloudReady=false,cloudBusy=false,cloudDirty=false,cloudError=false;
+const emptyData=()=>({people:[],lessons:[],tray:[]});
+const persist=()=>{if(!cloudReady)return;cloudDirty=true;cloudSync()};
+const change=fn=>{if(!cloudReady){alert('ログインしてから操作してください');return}hist.push(JSON.stringify(data));fn();persist();render()};
+async function cloudRequest(path,method='GET',body){
+ const res=await fetch(API+path,{method,headers:{'content-type':'application/json',...(cloudToken?{'authorization':'Bearer '+cloudToken}:{})},...(body===undefined?{}:{body:JSON.stringify(body)})});
+ let value;try{value=await res.json()}catch{throw Error('APIから正しい応答がありません')}
+ if(!res.ok)throw Object.assign(Error(value.error||'通信エラー'),{status:res.status});
+ return value;
+}
+async function cloudSync(){
+ if(!cloudReady||cloudBusy||!cloudDirty)return;
+ cloudBusy=true;cloudDirty=false;
+ const snapshot=JSON.parse(JSON.stringify(data));
+ try{
+  const result=await cloudRequest('/api/data','PUT',{data:snapshot,revision:cloudRevision});
+  cloudRevision=result.revision;cloudError=false;cloudStatus('クラウド保存済み');
+ }catch(err){
+  cloudDirty=true;cloudError=true;
+  cloudStatus(err.status===409?'他の端末で更新あり。バックアップ後に再読み込みしてください':'保存失敗：'+err.message);
+  if(err.status===401){cloudReady=false;cloudLock()}
+ }finally{cloudBusy=false;if(cloudDirty&&!cloudError)cloudSync()}
+}
+function cloudStatus(message){const node=document.getElementById('cloud-status');if(node)node.textContent=message}
+async function cloudLoad(){
+ const result=await cloudRequest('/api/data');
+ cloudRevision=result.revision;
+ data=result.data&&Array.isArray(result.data.people)&&Array.isArray(result.data.lessons)&&Array.isArray(result.data.tray)?result.data:emptyData();
+ hist=[];cloudReady=true;cloudDirty=false;cloudError=false;render();cloudStatus('クラウド接続中');
+}
+function cloudLock(){document.getElementById('cloud-gate').hidden=false;document.getElementById('cloud-controls').hidden=true}
+async function cloudLogin(event){
+ event.preventDefault();const btn=document.getElementById('cloud-login-btn'),msg=document.getElementById('cloud-login-error');
+ btn.disabled=true;msg.textContent='確認中…';
+ try{
+  const result=await cloudRequest('/api/login','POST',{username:document.getElementById('cloud-user').value,password:document.getElementById('cloud-password').value});
+  cloudToken=result.token;
+  await cloudLoad();
+  document.getElementById('cloud-password').value='';
+  document.getElementById('cloud-gate').hidden=true;document.getElementById('cloud-controls').hidden=false;msg.textContent='';
+ }catch(e){cloudToken='';msg.textContent='ログインできません：'+e.message}
+ finally{btn.disabled=false}
+}
+async function cloudLogout(){
+ if(cloudDirty){alert('未保存の変更があります。ログアウトできません');return}
+ try{await cloudRequest('/api/logout','POST')}catch{}
+ cloudToken='';cloudReady=false;data=emptyData();render();cloudLock();
+}
+function cloudDownload(){
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='lesson-studio-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+async function cloudReset(){
+ if(!cloudReady)return;
+ cloudDownload();
+ if(!confirm('全生徒・レッスンを削除します。バックアップを保存したことを確認してください。続行しますか？'))return;
+ const word=prompt('削除する場合は「全削除」と入力');if(word!=='全削除')return;
+ change(()=>{data=emptyData()});cloudStatus('全削除をクラウドに保存中…');
+}
+function cloudSetup(){
+ const style=document.createElement('style');style.textContent='#cloud-gate{position:fixed;inset:0;z-index:99999;background:#1b1a19;display:flex;align-items:center;justify-content:center;padding:18px;color:#f1f3f1}#cloud-gate[hidden],#cloud-controls[hidden]{display:none!important}#cloud-gate form{background:#292825;border:1px solid #55524a;border-radius:18px;padding:26px;max-width:390px;width:100%;display:grid;gap:14px;box-shadow:0 18px 70px #0009}#cloud-gate input{width:100%;box-sizing:border-box;padding:13px;border-radius:8px;background:#fff;color:#151515;border:1px solid #888}#cloud-gate button{padding:12px;background:#247a6d;color:white;border:0;border-radius:8px}#cloud-controls{position:fixed;bottom:12px;right:12px;z-index:9990;display:flex;flex-wrap:wrap;gap:5px;align-items:center;background:#242522;color:white;padding:8px;border-radius:12px;box-shadow:0 4px 25px #0007;max-width:min(95vw,600px)}#cloud-controls button{font-size:12px;padding:7px;border-radius:6px;background:#3a5b53;color:white;border:1px solid #799088}#cloud-status{font-size:11px;max-width:220px}';document.head.append(style);
+ const gate=document.createElement('div');gate.id='cloud-gate';
+ gate.innerHTML='<form id="cloud-login-form"><h2 style="margin:0">LESSON studio 🔐</h2><p style="margin:0">身内専用ログイン</p><label>ID<input id="cloud-user" autocomplete="username" required></label><label>パスワード<input id="cloud-password" type="password" autocomplete="current-password" required></label><button id="cloud-login-btn" type="submit">ログイン</button><small id="cloud-login-error" role="alert"></small><small>ログイン後、クラウドのデータが表示されます。端末の試作用データは自動送信されません。</small></form>';
+ document.body.append(gate);document.getElementById('cloud-login-form').addEventListener('submit',cloudLogin);
+ const bar=document.createElement('div');bar.id='cloud-controls';bar.hidden=true;
+ bar.innerHTML='<span id="cloud-status">接続中</span><button id="cloud-backup">バックアップ</button><button id="cloud-clear">全データ削除</button><button id="cloud-refresh">再読み込み</button><button id="cloud-logout">ログアウト</button>';
+ document.body.append(bar);
+ document.getElementById('cloud-backup').onclick=cloudDownload;
+ document.getElementById('cloud-clear').onclick=cloudReset;
+ document.getElementById('cloud-refresh').onclick=async()=>{if(cloudDirty){alert('未保存の変更があります');return}try{await cloudLoad()}catch(e){alert(e.message)}};
+ document.getElementById('cloud-logout').onclick=cloudLogout;
+}
+cloudSetup();,name=id=>data.people.find(p=>p.id===id)?.name||'未登録';
 function conflicts(){let c=new Set;data.lessons.forEach((a,i)=>data.lessons.slice(i+1).forEach(b=>{if(a.date===b.date&&mins(a.start)<mins(b.start)+ +b.duration&&mins(b.start)<mins(a.start)+ +a.duration){c.add(a.id);c.add(b.id)}}));return c}
 function render(){let q=$('search').value.toLowerCase();$('people').replaceChildren();data.people.filter(p=>p.name.toLowerCase().includes(q)).forEach(p=>{let el=document.createElement('div');el.className='person';let t=document.createElement('span');t.textContent=p.name+(p.team==='グループ'?' ★':'');let b=document.createElement('button');b.textContent='＋';b.onclick=()=>change(()=>data.tray.push({id:uid(),who:p.id,duration:60,kind:'fixed'}));el.append(t,b);$('people').append(el)});$('tray').replaceChildren();data.tray.forEach(t=>{let el=document.createElement('div');el.className='item';el.textContent=name(t.who)+' · '+t.duration+'分';el.draggable=true;el.ondragstart=e=>beginDrag(e,'tray:'+t.id,t);el.ondragend=clearPreview;el.onclick=()=>edit({...t,date:week,start:'10:00'},'tray');$('tray').append(el)});
 let cc=conflicts(),ls=data.lessons.filter(l=>l.date>=week&&l.date<=plus(week,6)),total=ls.reduce((s,l)=>s+ +l.duration,0);$('stats').textContent=`授業 ${ls.length}件　合計 ${Math.floor(total/60)}h ${pad(total%60)}m　未編成 ${data.tray.length}件　重複 ${ls.filter(l=>cc.has(l.id)).length}件`;$('range').textContent=week.replaceAll('-','/')+' 〜 '+plus(week,6).replaceAll('-','/');$('warnings').textContent=cc.size?'⚠ 重複したレッスンがあります（赤枠）':'';let cal=$('calendar');cal.replaceChildren();function cell(txt){let x=document.createElement('div');x.className='head';x.textContent=txt;cal.append(x)}cell('時間');for(let i=0;i<7;i++)cell(['月','火','水','木','金','土','日'][i]+' '+plus(week,i).slice(5));let hours=document.createElement('div');hours.className='hours';for(let h=9;h<23;h++){let x=document.createElement('div');x.className='hour';x.textContent=pad(h)+':00';hours.append(x)}cal.append(hours);
