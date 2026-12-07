@@ -5,41 +5,75 @@
 </style><style id="registration-styles">
 .registerpage{max-width:1150px;margin:0 auto 18px}.reghead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.reghead h2{font-size:22px;margin:4px 0}.reggrid{display:grid;grid-template-columns:1.1fr 1fr;gap:16px}.regsection{border:1px solid #e0e9e5;border-radius:13px;padding:15px;background:#fff}.regsection h3{font-size:16px;margin:0 0 12px}.regfields{display:grid;grid-template-columns:1fr 1fr;gap:13px}.regfields label{font-size:12px;font-weight:650;color:#45645e}.regfields input,.regfields select,.regfields textarea{display:block;width:100%;margin-top:5px;padding:11px;border:1px solid #cbd9d5;border-radius:9px;background:#fff;color:#203b38;font:inherit}.regfields textarea{resize:vertical}.regwide{grid-column:1/-1}.required{color:#b14b40}.regslots{display:grid;gap:7px}.regslot{display:grid;grid-template-columns:62px 1fr 1fr;gap:7px;align-items:center;padding:8px;border-radius:9px;background:#f5f8f7}.regslot label{display:flex;align-items:center;gap:6px;font-weight:650}.regslot input{width:19px;height:19px}.regslot select{min-width:0;width:100%;padding:9px 4px}.regslot select:disabled{opacity:.4}.regactions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.regfooter{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid #e0e9e5;padding-top:14px;margin-top:16px}.memberchecks{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:180px;overflow:auto}.memberchecks label{display:flex;gap:6px;align-items:center;padding:7px;border:1px solid #e0e9e5;border-radius:8px}.memberchecks input{width:18px;height:18px}@media(max-width:800px){.reggrid{grid-template-columns:1fr}.regfields{gap:9px}.regsection{padding:11px}.regslot{grid-template-columns:62px minmax(0,1fr) minmax(0,1fr)}.regslot select{font-size:12px}.regfooter .primary{flex:1}.tabs button{font-size:12px;padding:9px 4px}}@media(max-width:370px){.regfields{grid-template-columns:1fr}.memberchecks{grid-template-columns:1fr}}
 @media print{#registerpage{display:none!important}}
-</style><meta name="theme-color" content="#216d64"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="LESSON studio"><meta name="description" content="先生専用の生徒管理・レッスン予定PWA"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icons/icon.svg"><link rel="icon" type="image/png" href="./icons/icon.svg"><style id="lesson-dark-theme">
-html[data-theme="dark"]{color-scheme:dark}
-html[data-theme="dark"] body{background:#101b1b!important;color:#e7f3ef!important}
-html[data-theme="dark"] header,html[data-theme="dark"] .panel,html[data-theme="dark"] .card,html[data-theme="dark"] .modal,html[data-theme="dark"] .dialog,html[data-theme="dark"] aside,html[data-theme="dark"] main{background-color:#192b2b!important;color:#e7f3ef!important;border-color:#38524e!important}
-html[data-theme="dark"] button,html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea{background-color:#233b39!important;color:#effaf6!important;border-color:#52726b!important}
-html[data-theme="dark"] button.primary,html[data-theme="dark"] .primary{background-color:#328c7d!important;color:#fff!important}
-html[data-theme="dark"] button.active,html[data-theme="dark"] .active{background-color:#346e65!important;color:#fff!important}
-html[data-theme="dark"] a{color:#92ddd0}
-html[data-theme="dark"] input::placeholder,html[data-theme="dark"] textarea::placeholder{color:#a4bcb6}
-html[data-theme="dark"] table,html[data-theme="dark"] th,html[data-theme="dark"] td{border-color:#38524e!important;color:#e7f3ef}
-html[data-theme="dark"] th{background-color:#233b39!important}
-html[data-theme="dark"] [style*="background: white"],html[data-theme="dark"] [style*="background:#fff"],html[data-theme="dark"] [style*="background: #fff"]{background-color:#233b39!important;color:#e7f3ef!important}
-html[data-theme="dark"] *{scrollbar-color:#52726b #192b2b}
-</style><style id="nichiji-dark-theme">
-/* 日程かんたん集計のダーク配色を移植 */
-html[data-theme="dark"]{color-scheme:dark;--bg:#1b1a19;--fg:#eee;--mut:#b7b0a7;--card:#262523;--bd:#3d3a36;--hd:#302e2b}
-html[data-theme="dark"] body{background:var(--bg)!important;color:var(--fg)!important}
-html[data-theme="dark"] header,html[data-theme="dark"] .panel,html[data-theme="dark"] .homelist,html[data-theme="dark"] .profile,html[data-theme="dark"] .dialog{background:var(--card)!important;color:var(--fg)!important;border-color:var(--bd)!important}
-html[data-theme="dark"] button,html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea{background:#302e2b!important;color:#eee!important;border-color:#57514b!important}
-html[data-theme="dark"] button.primary,html[data-theme="dark"] .tabs .active{background:#8e453b!important;color:#fff!important;border-color:#c46659!important}
-html[data-theme="dark"] button:hover{border-color:#ff7b6b!important}
-html[data-theme="dark"] .head,html[data-theme="dark"] .hours,html[data-theme="dark"] .monthweek{background:var(--hd)!important;color:#eee!important;border-color:var(--bd)!important}
-html[data-theme="dark"] .day{background:repeating-linear-gradient(to bottom,#262523 0,#262523 59px,#48443f 59px,#48443f 60px)!important;border-color:#48443f!important}
-html[data-theme="dark"] .hour,html[data-theme="dark"] .scroll,html[data-theme="dark"] .person,html[data-theme="dark"] .member,html[data-theme="dark"] .profileblock,html[data-theme="dark"] .profileline{border-color:var(--bd)!important}
-html[data-theme="dark"] .hour,html[data-theme="dark"] .mut,html[data-theme="dark"] .stats,html[data-theme="dark"] .member small,html[data-theme="dark"] .empty{color:#b7b0a7!important}
-html[data-theme="dark"] .event{background:#25584b!important;border-color:#6db99f!important;color:#fff!important}
-html[data-theme="dark"] .event.group{background:#655020!important;border-color:#c9a650!important;color:#fff!important}
-html[data-theme="dark"] .event.move{background:#673e3c!important;border-color:#e09b92!important;color:#fff!important}
-html[data-theme="dark"] .event b,html[data-theme="dark"] .event small{color:#fff!important;opacity:1!important}
-html[data-theme="dark"] .item,html[data-theme="dark"] .profilecard,html[data-theme="dark"] .monthstat,html[data-theme="dark"] .filterrow .on,html[data-theme="dark"] .member.active{background:#36332e!important;color:#eee!important}
-html[data-theme="dark"] .monthcell,html[data-theme="dark"] .monthday,html[data-theme="dark"] .monthdetail,html[data-theme="dark"] .monthcard{background:#262523!important;color:#eee!important;border-color:#48443f!important}
-html[data-theme="dark"] .slot:hover{background:#554b3933!important}
-html[data-theme="dark"] .drop-preview{color:#fff!important;background:#376b5a99!important}
-html[data-theme="dark"] input::placeholder,html[data-theme="dark"] textarea::placeholder{color:#b7b0a7!important}
-html[data-theme="dark"] a{color:#ff9b8f!important}
+</style><meta name="theme-color" content="#216d64"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="LESSON studio"><meta name="description" content="先生専用の生徒管理・レッスン予定PWA"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icons/icon.svg"><link rel="icon" type="image/png" href="./icons/icon.svg"><style id="lesson-ui-theme">
+:root{--bg:#f5f8f7;--fg:#203b38;--mut:#62756e;--card:#fff;--surface:#edf3f0;--bd:#cbd9d5;--accent:#387f78;--focus:#246eaa}
+html[data-theme="dark"]{color-scheme:dark;--bg:#1b1a19;--fg:#f0eeeb;--mut:#c1bbb3;--card:#262523;--surface:#302e2b;--bd:#57514b;--accent:#984d42;--focus:#9cc7ff}
+body{background:var(--bg);color:var(--fg)}
+html[data-theme="dark"] header,html[data-theme="dark"] .panel,html[data-theme="dark"] .homelist,html[data-theme="dark"] .profile,html[data-theme="dark"] .dialog,html[data-theme="dark"] .regsection{background:var(--card);color:var(--fg);border-color:var(--bd)}
+html[data-theme="dark"] button,html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea{background:var(--surface);color:var(--fg);border-color:var(--bd)}
+html[data-theme="dark"] button.primary,html[data-theme="dark"] .tabs .active{background:var(--accent);color:#fff;border-color:#c47b70}
+html[data-theme="dark"] button:hover{border-color:#df9a8d}
+html[data-theme="dark"] .head,html[data-theme="dark"] .hours,html[data-theme="dark"] .monthweek,html[data-theme="dark"] .regslot{background:var(--surface);color:var(--fg);border-color:var(--bd)}
+html[data-theme="dark"] .day{background:repeating-linear-gradient(to bottom,#262523 0,#262523 59px,#48443f 59px,#48443f 60px);border-color:var(--bd)}
+html[data-theme="dark"] .hour,html[data-theme="dark"] .scroll,html[data-theme="dark"] .person,html[data-theme="dark"] .member,html[data-theme="dark"] .profileblock,html[data-theme="dark"] .profileline,html[data-theme="dark"] .regfooter,html[data-theme="dark"] .memberchecks label,html[data-theme="dark"] .agendaentry,html[data-theme="dark"] .tray{border-color:var(--bd)}
+html[data-theme="dark"] .mut,html[data-theme="dark"] .hour,html[data-theme="dark"] .stats,html[data-theme="dark"] .member small,html[data-theme="dark"] .empty,html[data-theme="dark"] .profilecard span,html[data-theme="dark"] .agendainfo small,html[data-theme="dark"] .monthmore,html[data-theme="dark"] .monthhint{color:var(--mut)}
+html[data-theme="dark"] .regfields label,html[data-theme="dark"] .regslot label,html[data-theme="dark"] .availability .days{color:var(--fg)}
+html[data-theme="dark"] .required,html[data-theme="dark"] .warn{color:#ffaaa0}
+html[data-theme="dark"] .event,html[data-theme="dark"] .monthpill{background:#285346;border-color:#77bda6;color:#fff}
+html[data-theme="dark"] .event.group,html[data-theme="dark"] .monthpill.group{background:#615023;border-color:#d1b46b;color:#fff}
+html[data-theme="dark"] .event.move,html[data-theme="dark"] .monthpill.move{background:#653d3a;border-color:#e09b92;color:#fff}
+html[data-theme="dark"] .event b,html[data-theme="dark"] .event small{color:#fff}
+html[data-theme="dark"] .item,html[data-theme="dark"] .profilecard,html[data-theme="dark"] .monthstat,html[data-theme="dark"] .filterrow .on,html[data-theme="dark"] .member.active{background:#39352f;color:var(--fg)}
+html[data-theme="dark"] .monthcell{background:var(--card);color:var(--fg);border-color:var(--bd)}
+html[data-theme="dark"] .monthcell.out{background:#201f1d;opacity:.7}
+html[data-theme="dark"] .monthcell.selected{background:#46342e;border-color:#df9a8d}
+html[data-theme="dark"] .monthcell.today{box-shadow:inset 0 0 0 2px #a89976}
+html[data-theme="dark"] .monthdetail{border-color:var(--bd)}
+html[data-theme="dark"] .slot:hover{background:#554b3966}
+html[data-theme="dark"] .drop-preview{color:#fff;background:#376b5acc}
+html[data-theme="dark"] .drop-preview.invalid{background:#783e3dcc;border-color:#ffaaa0}
+html[data-theme="dark"] input::placeholder,html[data-theme="dark"] textarea::placeholder{color:var(--mut);opacity:1}
+html[data-theme="dark"] a{color:#ffb4a9}
+html[data-theme="dark"] *{scrollbar-color:#71685e #262523}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+input[type="checkbox"]{accent-color:var(--accent);flex-shrink:0}
+.regslot select:disabled,.availability select:disabled{opacity:1;background:#e7ece9;color:#65716b;border-color:#cbd5cf;cursor:not-allowed}
+html[data-theme="dark"] .regslot select:disabled,html[data-theme="dark"] .availability select:disabled{background:#252422;color:#b8b2aa;border-color:#49453f}
+.regslot:has(input:checked){box-shadow:inset 3px 0 var(--accent)}
+.tabs{padding:10px 12px 0;max-width:1324px;margin:0 auto 12px}
+.tabs button{max-width:none;min-height:44px}
+header button,.regactions button,.regfooter button{min-height:42px}
+#cloud-controls{position:static;margin:20px auto max(16px,env(safe-area-inset-bottom));width:calc(100% - 24px);max-width:1300px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px;background:var(--card);color:var(--fg);border:1px solid var(--bd);border-radius:12px;box-shadow:none}
+#cloud-controls button{min-height:40px;padding:8px 12px;background:var(--surface);color:var(--fg);border:1px solid var(--bd);border-radius:8px;font-size:12px}
+#cloud-status{flex:1 1 200px;max-width:none;font-size:12px;overflow-wrap:anywhere}
+#cloud-status::before{content:"";display:inline-block;width:7px;height:7px;background:currentColor;border-radius:50%;margin-right:7px}
+#cloud-controls #cloud-clear{color:#a3342a;border-color:#bd756c}
+html[data-theme="dark"] #cloud-controls #cloud-clear{color:#ffb4a9;border-color:#9b5e55}
+#cloud-gate form{max-height:calc(100dvh - 36px);overflow:auto}
+html[data-theme="dark"] #cloud-gate form{background:var(--card);border-color:var(--bd)}
+html[data-theme="dark"] #cloud-gate input{background:var(--surface);color:var(--fg);border-color:var(--bd)}
+html[data-theme="dark"] #cloud-gate button{background:var(--accent)}
+@media(max-width:800px){
+ header{padding:12px;gap:7px}h1{flex-basis:100%;font-size:21px}
+ header button{flex:1 1 auto;font-size:12px}
+ .tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .home,.monthpage,.registerpage{margin-left:10px;margin-right:10px}
+ .reggrid{grid-template-columns:minmax(0,1fr)}
+ .regfields{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .regfields label,.regfields input,.regfields select,.regfields textarea{min-width:0}
+ .regslot select,.regfields input,.regfields select,.regfields textarea,.profile input,.profile select,.profile textarea,.homelist input,.dialog input,.dialog select{font-size:16px}
+ .regslot select{min-height:44px}
+ .regslot{grid-template-columns:62px minmax(0,1fr) minmax(0,1fr);gap:6px}
+ .availability{overflow-x:auto;grid-template-columns:40px repeat(7,minmax(68px,1fr));padding:4px 3px 10px}
+ .profilecards{grid-template-columns:1fr}
+ .profileline{flex-wrap:wrap}
+ .agendaentry{gap:7px;flex-wrap:wrap}.agendainfo{overflow-wrap:anywhere}
+ #cloud-status{flex-basis:100%}
+ #cloud-controls button{flex:1 1 calc(50% - 8px);min-height:44px}
+ .foot{flex-wrap:wrap}
+}
+@media(max-width:420px){.regfields{grid-template-columns:minmax(0,1fr)}.regfooter{align-items:stretch}.regfooter .foot{width:100%}.regfooter .foot button{flex:1}.homeintro{flex-wrap:wrap}}
+@media print{#cloud-controls,#cloud-gate{display:none!important}}
 </style></head><body><header><h1>LESSON studio <small class="mut">v0.8 · Teacher</small></h1><button id="themeToggle" type="button" aria-label="ダークモード切替">🌙 ダーク</button><button id="undo">↶ Undo</button><button id="save">JSON保存</button><button id="load">JSON読込</button><button onclick="print()">印刷 / PDF</button></header><nav class="tabs"><button id="tabhome" class="active" type="button">生徒管理</button><button id="tabcalendar" type="button">週間カレンダー</button><button id="tabmonth" type="button">月間予定</button><button id="tabregister" type="button">生徒登録</button></nav><section id="home" class="home panel"><div class="homeintro"><div><h2>生徒管理</h2><p class="mut">生徒を選択すると、現在の予定・可能予定・レッスン回数を確認できます。</p></div><button id="homeadd" class="primary">＋ 生徒登録</button></div><div class="homegrid"><div class="homelist"><input id="homesearch" placeholder="🔎 生徒名で検索" aria-label="生徒検索"><div class="filterrow"><button data-filter="all" class="on">全員</button><button data-filter="個人">個人</button><button data-filter="グループ">グループ</button></div><div id="homemembers"></div></div><div id="profile" class="profile"></div></div></section><section id="monthpage" class="panel monthpage homehide">
 <div class="monthbar"><div><h2>月間スケジュール</h2><p class="mut">登録済みレッスンを日付ごとに確認。日付を押すと、その日の予定を編集できます。</p></div><div class="monthnav"><button id="monthprev">‹ 前月</button><button id="monthnow">今月</button><button id="monthnext">翌月 ›</button></div></div>
 <div class="monthstats" id="monthstats"></div><div class="monthheading"><h3 id="monthtitle"></h3><button id="monthadd" class="primary">＋ 予定を追加</button></div>
@@ -124,7 +158,7 @@ async function cloudReset(){
  change(()=>{data=emptyData()});cloudStatus('全削除をクラウドに保存中…');
 }
 function cloudSetup(){
- const style=document.createElement('style');style.textContent='#cloud-gate{position:fixed;inset:0;z-index:99999;background:#1b1a19;display:flex;align-items:center;justify-content:center;padding:18px;color:#f1f3f1}#cloud-gate[hidden],#cloud-controls[hidden]{display:none!important}#cloud-gate form{background:#292825;border:1px solid #55524a;border-radius:18px;padding:26px;max-width:390px;width:100%;display:grid;gap:14px;box-shadow:0 18px 70px #0009}#cloud-gate input{width:100%;box-sizing:border-box;padding:13px;border-radius:8px;background:#fff;color:#151515;border:1px solid #888}#cloud-gate button{padding:12px;background:#247a6d;color:white;border:0;border-radius:8px}#cloud-controls{position:fixed;bottom:12px;right:12px;z-index:9990;display:flex;flex-wrap:wrap;gap:5px;align-items:center;background:#242522;color:white;padding:8px;border-radius:12px;box-shadow:0 4px 25px #0007;max-width:min(95vw,600px)}#cloud-controls button{font-size:12px;padding:7px;border-radius:6px;background:#3a5b53;color:white;border:1px solid #799088}#cloud-status{font-size:11px;max-width:220px}';document.head.append(style);
+ const style=document.createElement('style');style.textContent='#cloud-gate{position:fixed;inset:0;z-index:99999;background:#1b1a19;display:flex;align-items:center;justify-content:center;padding:18px;color:#f1f3f1}#cloud-gate[hidden],#cloud-controls[hidden]{display:none!important}#cloud-gate form{background:#292825;border:1px solid #55524a;border-radius:18px;padding:26px;max-width:390px;width:100%;display:grid;gap:14px;box-shadow:0 18px 70px #0009}#cloud-gate input{width:100%;box-sizing:border-box;padding:13px;border-radius:8px;background:#fff;color:#151515;border:1px solid #888}#cloud-gate button{padding:12px;background:#247a6d;color:white;border:0;border-radius:8px}#cloud-controls{position:fixed;bottom:12px;right:12px;z-index:9990;display:flex;flex-wrap:wrap;gap:5px;align-items:center;background:#242522;color:white;padding:8px;border-radius:12px;box-shadow:0 4px 25px #0007;max-width:min(95vw,600px)}#cloud-controls button{font-size:12px;padding:7px;border-radius:6px;background:#3a5b53;color:white;border:1px solid #799088}#cloud-status{font-size:11px;max-width:220px}';document.head.insertBefore(style,document.getElementById('lesson-ui-theme'));
  const gate=document.createElement('div');gate.id='cloud-gate';
  gate.innerHTML='<form id="cloud-login-form"><h2 style="margin:0">LESSON studio 🔐</h2><p style="margin:0">身内専用ログイン</p><label>ID<input id="cloud-user" autocomplete="username" required></label><label>パスワード<input id="cloud-password" type="password" autocomplete="current-password" required></label><button id="cloud-login-btn" type="submit">ログイン</button><small id="cloud-login-error" role="alert"></small><small>ログイン後、クラウドのデータが表示されます。端末の試作用データは自動送信されません。</small></form>';
  document.body.append(gate);document.getElementById('cloud-login-form').addEventListener('submit',cloudLogin);
