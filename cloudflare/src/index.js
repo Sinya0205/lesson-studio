@@ -1,0 +1,64 @@
+const ORIGIN = 'https://sinya0205.github.io';
+const APP_ORIGIN = 'https://sinya0205.github.io/lesson-studio/';
+const encoder = new TextEncoder();
+const json = (data,status=200,headers={}) => new Response(JSON.stringify(data),{status,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store',...headers}});
+const hex = a => [...new Uint8Array(a)].map(b=>b.toString(16).padStart(2,'0')).join('');
+const hash = async s => hex(await crypto.subtle.digest('SHA-256',encoder.encode(s)));
+const equal = async (a,b) => {const [x,y]=await Promise.all([hash(a),hash(b)]);let d=0;for(let i=0;i<x.length;i++)d|=x.charCodeAt(i)^y.charCodeAt(i);return d===0};
+function cors(request){const origin=request.headers.get('origin');return origin===ORIGIN?{'access-control-allow-origin':ORIGIN,'access-control-allow-methods':'GET,POST,PUT,OPTIONS','access-control-allow-headers':'authorization,content-type','vary':'Origin'}:{}}
+function ipKey(request){return request.headers.get('cf-connecting-ip')||'unknown'}
+async function authenticated(request,env){
+ const auth=request.headers.get('authorization')||'';
+ if(!auth.startsWith('Bearer '))return null;
+ const digest=await hash(auth.slice(7));
+ return await env.DB.prepare('SELECT id FROM sessions WHERE token_hash=? AND expires_at>?').bind(digest,Date.now()).first();
+}
+export default {async fetch(request,env){
+ const url=new URL(request.url),headers=cors(request);
+ if(request.method==='OPTIONS')return new Response(null,{status:204,headers});
+ if(request.headers.get('origin')!==ORIGIN)return json({error:'Forbidden origin'},403,headers);
+ if(!env.DB||!env.LOGIN_USER||!env.LOGIN_PASSWORD)return json({error:'Server not configured'},503,headers);
+ try{
+ if(url.pathname==='/api/login'&&request.method==='POST'){
+  const ip=await hash(ipKey(request)),now=Date.now();
+  const attempts=await env.DB.prepare('SELECT count,until_ms FROM login_attempts WHERE ip_hash=?').bind(ip).first();
+  if(attempts&&attempts.count>=8&&attempts.until_ms>now)return json({error:'Too many attempts. Try again later.'},429,headers);
+  const body=await request.json();
+  const ok=await equal(String(body.username||''),env.LOGIN_USER)&&await equal(String(body.password||''),env.LOGIN_PASSWORD);
+  if(!ok){
+   const count=(attempts?.until_ms>now?attempts.count:0)+1;
+   await env.DB.prepare('INSERT INTO login_attempts(ip_hash,count,until_ms) VALUES(?,?,?) ON CONFLICT(ip_hash) DO UPDATE SET count=excluded.count,until_ms=excluded.until_ms').bind(ip,count,now+15*60*1000).run();
+   return json({error:'Invalid credentials'},401,headers);
+  }
+  await env.DB.prepare('DELETE FROM login_attempts WHERE ip_hash=?').bind(ip).run();
+  const token=hex(crypto.getRandomValues(new Uint8Array(32))),digest=await hash(token);
+  await env.DB.prepare('INSERT INTO sessions(token_hash,expires_at) VALUES(?,?)').bind(digest,now+12*60*60*1000).run();
+  return json({token,expires_at:now+12*60*60*1000},200,headers);
+ }
+ const session=await authenticated(request,env);
+ if(!session)return json({error:'Login required'},401,headers);
+ if(url.pathname==='/api/logout'&&request.method==='POST'){
+  await env.DB.prepare('DELETE FROM sessions WHERE id=?').bind(session.id).run();
+  return json({ok:true},200,headers);
+ }
+ if(url.pathname==='/api/data'&&request.method==='GET'){
+  const row=await env.DB.prepare('SELECT payload,revision FROM app_data WHERE id=1').first();
+  return json({data:row?JSON.parse(row.payload):null,revision:row?.revision||0},200,headers);
+ }
+ if(url.pathname==='/api/data'&&request.method==='PUT'){
+  const body=await request.json(),payload=JSON.stringify(body.data);
+  if(!body.data||typeof body.data!=='object'||Array.isArray(body.data)||payload.length>1024*1024)return json({error:'Invalid data or too large'},400,headers);
+  if(!Number.isSafeInteger(body.revision)||body.revision<0)return json({error:'Invalid revision'},400,headers);
+  const result=await env.DB.prepare('UPDATE app_data SET payload=?,revision=revision+1,updated_at=? WHERE id=1 AND revision=?').bind(payload,Date.now(),body.revision).run();
+  if(result.meta.changes===0){
+   if(body.revision===0){
+    const insert=await env.DB.prepare('INSERT OR IGNORE INTO app_data(id,payload,revision,updated_at) VALUES(1,?,1,?)').bind(payload,Date.now()).run();
+    if(insert.meta.changes)return json({ok:true,revision:1},200,headers);
+   }
+   return json({error:'Data changed on another device. Reload before saving.'},409,headers);
+  }
+  return json({ok:true,revision:body.revision+1},200,headers);
+ }
+ return json({error:'Not found'},404,headers);
+ }catch(e){console.error('API failure',e);return json({error:'Server error'},500,headers)}
+}};
