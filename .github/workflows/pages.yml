@@ -20,6 +20,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      - name: Render PWA icons
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y librsvg2-bin
+          for size in 180 192 512; do
+            rsvg-convert -w "$size" -h "$size" icons/icon.svg -o "icons/lesson-$size.png"
+            test -s "icons/lesson-$size.png"
+          done
       - uses: actions/upload-pages-artifact@v3
         with:
           path: .
