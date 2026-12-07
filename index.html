@@ -18,6 +18,28 @@ html[data-theme="dark"] table,html[data-theme="dark"] th,html[data-theme="dark"]
 html[data-theme="dark"] th{background-color:#233b39!important}
 html[data-theme="dark"] [style*="background: white"],html[data-theme="dark"] [style*="background:#fff"],html[data-theme="dark"] [style*="background: #fff"]{background-color:#233b39!important;color:#e7f3ef!important}
 html[data-theme="dark"] *{scrollbar-color:#52726b #192b2b}
+</style><style id="nichiji-dark-theme">
+/* 日程かんたん集計のダーク配色を移植 */
+html[data-theme="dark"]{color-scheme:dark;--bg:#1b1a19;--fg:#eee;--mut:#b7b0a7;--card:#262523;--bd:#3d3a36;--hd:#302e2b}
+html[data-theme="dark"] body{background:var(--bg)!important;color:var(--fg)!important}
+html[data-theme="dark"] header,html[data-theme="dark"] .panel,html[data-theme="dark"] .homelist,html[data-theme="dark"] .profile,html[data-theme="dark"] .dialog{background:var(--card)!important;color:var(--fg)!important;border-color:var(--bd)!important}
+html[data-theme="dark"] button,html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea{background:#302e2b!important;color:#eee!important;border-color:#57514b!important}
+html[data-theme="dark"] button.primary,html[data-theme="dark"] .tabs .active{background:#8e453b!important;color:#fff!important;border-color:#c46659!important}
+html[data-theme="dark"] button:hover{border-color:#ff7b6b!important}
+html[data-theme="dark"] .head,html[data-theme="dark"] .hours,html[data-theme="dark"] .monthweek{background:var(--hd)!important;color:#eee!important;border-color:var(--bd)!important}
+html[data-theme="dark"] .day{background:repeating-linear-gradient(to bottom,#262523 0,#262523 59px,#48443f 59px,#48443f 60px)!important;border-color:#48443f!important}
+html[data-theme="dark"] .hour,html[data-theme="dark"] .scroll,html[data-theme="dark"] .person,html[data-theme="dark"] .member,html[data-theme="dark"] .profileblock,html[data-theme="dark"] .profileline{border-color:var(--bd)!important}
+html[data-theme="dark"] .hour,html[data-theme="dark"] .mut,html[data-theme="dark"] .stats,html[data-theme="dark"] .member small,html[data-theme="dark"] .empty{color:#b7b0a7!important}
+html[data-theme="dark"] .event{background:#25584b!important;border-color:#6db99f!important;color:#fff!important}
+html[data-theme="dark"] .event.group{background:#655020!important;border-color:#c9a650!important;color:#fff!important}
+html[data-theme="dark"] .event.move{background:#673e3c!important;border-color:#e09b92!important;color:#fff!important}
+html[data-theme="dark"] .event b,html[data-theme="dark"] .event small{color:#fff!important;opacity:1!important}
+html[data-theme="dark"] .item,html[data-theme="dark"] .profilecard,html[data-theme="dark"] .monthstat,html[data-theme="dark"] .filterrow .on,html[data-theme="dark"] .member.active{background:#36332e!important;color:#eee!important}
+html[data-theme="dark"] .monthcell,html[data-theme="dark"] .monthday,html[data-theme="dark"] .monthdetail,html[data-theme="dark"] .monthcard{background:#262523!important;color:#eee!important;border-color:#48443f!important}
+html[data-theme="dark"] .slot:hover{background:#554b3933!important}
+html[data-theme="dark"] .drop-preview{color:#fff!important;background:#376b5a99!important}
+html[data-theme="dark"] input::placeholder,html[data-theme="dark"] textarea::placeholder{color:#b7b0a7!important}
+html[data-theme="dark"] a{color:#ff9b8f!important}
 </style></head><body><header><h1>LESSON studio <small class="mut">v0.8 · Teacher</small></h1><button id="themeToggle" type="button" aria-label="ダークモード切替">🌙 ダーク</button><button id="undo">↶ Undo</button><button id="save">JSON保存</button><button id="load">JSON読込</button><button onclick="print()">印刷 / PDF</button></header><nav class="tabs"><button id="tabhome" class="active" type="button">生徒管理</button><button id="tabcalendar" type="button">週間カレンダー</button><button id="tabmonth" type="button">月間予定</button><button id="tabregister" type="button">生徒登録</button></nav><section id="home" class="home panel"><div class="homeintro"><div><h2>生徒管理</h2><p class="mut">生徒を選択すると、現在の予定・可能予定・レッスン回数を確認できます。</p></div><button id="homeadd" class="primary">＋ 生徒登録</button></div><div class="homegrid"><div class="homelist"><input id="homesearch" placeholder="🔎 生徒名で検索" aria-label="生徒検索"><div class="filterrow"><button data-filter="all" class="on">全員</button><button data-filter="個人">個人</button><button data-filter="グループ">グループ</button></div><div id="homemembers"></div></div><div id="profile" class="profile"></div></div></section><section id="monthpage" class="panel monthpage homehide">
 <div class="monthbar"><div><h2>月間スケジュール</h2><p class="mut">登録済みレッスンを日付ごとに確認。日付を押すと、その日の予定を編集できます。</p></div><div class="monthnav"><button id="monthprev">‹ 前月</button><button id="monthnow">今月</button><button id="monthnext">翌月 ›</button></div></div>
 <div class="monthstats" id="monthstats"></div><div class="monthheading"><h3 id="monthtitle"></h3><button id="monthadd" class="primary">＋ 予定を追加</button></div>
