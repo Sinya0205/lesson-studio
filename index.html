@@ -89,7 +89,7 @@ html[data-theme="dark"] #cloud-gate button{background:var(--accent)}
 #teacherform{margin:15px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:end}#teacherform label{flex:1;min-width:140px}#teachername{display:block;width:100%;margin-top:6px}#teacherstatus{flex-basis:100%}
 @media(min-width:801px) and (max-width:1200px){.homegrid{grid-template-columns:220px minmax(0,1fr)}.weekdayrail{grid-column:1/-1}.weekdaybuttons{grid-template-columns:repeat(7,minmax(0,1fr))}.profilecards{grid-template-columns:1fr}}
 @media(max-width:800px){.homegrid{grid-template-columns:minmax(0,1fr)}.weekdayrail{grid-column:auto}.weekdaybuttons{grid-template-columns:repeat(4,minmax(0,1fr))}.homelist{max-height:360px}.regnavigation{width:100%}.regnavigation button{flex:1}.regnavigation #regback{flex-basis:100%}#teachername{font-size:16px}.homeaddactions{width:100%}.homeaddactions button{flex:1}.weekdaylist{max-height:50vh}}
-</style><style>.rostersection{font-size:14px;margin:12px 0 5px;padding:7px 9px;border-bottom:1px solid var(--line);color:var(--fg)}.availabilityday{padding:8px 0;border-bottom:1px solid var(--line)}.availabilityday>.regslot{margin-top:4px}.availabilityday>strong{display:block;margin-bottom:4px}</style><style>html.iphone-compact #home .homegrid{grid-template-columns:minmax(0,1fr);width:100%;min-width:0}html.iphone-compact #home .homegrid>*{grid-column:1;min-width:0;max-width:100%;box-sizing:border-box}html.iphone-compact #home .weekdayrail{grid-row:2;overflow-wrap:anywhere}html.iphone-compact #home .weekdaybuttons{display:flex;flex-wrap:wrap}html.iphone-compact #home .weekdaybuttons button{flex:1 1 auto}.filterrow{flex-wrap:wrap}#profile,#registerpage{touch-action:pan-y pinch-zoom}</style><style>#rosterDrawerToggle,#rosterDrawerClose{display:none}#rosterDrawerShade[hidden]{display:none!important}html.iphone-compact #rosterDrawerToggle,html.iphone-compact #rosterDrawerClose{display:block;margin:0 0 10px}html.iphone-compact #rosterDrawerShade{position:fixed;inset:0;background:rgba(0,0,0,.48);z-index:899}html.iphone-compact #home #rosterDrawer{position:fixed;top:0;bottom:0;left:0;width:min(340px,85vw);max-width:85vw;max-height:none;height:auto;overflow-y:auto;overscroll-behavior:contain;z-index:900;background:var(--card);padding:16px;box-sizing:border-box;transform:translateX(-110%);visibility:hidden;transition:transform .25s ease,visibility .25s;box-shadow:4px 0 24px #0004}html.iphone-compact #home #rosterDrawer.drawer-open{transform:translateX(0);visibility:visible}html.iphone-compact #home .weekdayrail{grid-row:2}html.iphone-compact #home #profile{grid-row:1}html.iphone-compact #rosterDrawer #homemembers{max-height:none;overflow:visible}@media(prefers-reduced-motion:reduce){html.iphone-compact #home #rosterDrawer{transition:none}}</style><style>#profile{transform-origin:center center;backface-visibility:hidden;border-radius:16px}</style></head><body><header><h1>LESSON studio <small class="mut">v0.8 · Teacher</small></h1><button id="themeToggle" type="button" aria-label="ダークモード切替">🌙 ダーク</button><button id="undo">↶ Undo</button><button id="save">JSON保存</button><button id="load">JSON読込</button><button onclick="print()">印刷 / PDF</button></header><nav class="tabs"><button id="tabhome" class="active" type="button">生徒管理</button><button id="tabcalendar" type="button">週間カレンダー</button><button id="tabmonth" type="button">月間予定</button><button id="tabregister" type="button">生徒登録</button></nav><section id="home" class="home panel"><div class="homeintro"><div><h2>生徒管理</h2><p class="mut">生徒を選択すると、現在の予定・可能予定・レッスン回数を確認できます。</p></div><div class="actionrow homeaddactions"><button id="hometeacheradd" type="button">＋ 先生登録</button><button id="homegroupadd" type="button">＋ グループ登録</button><button id="homeadd" class="primary">＋ 生徒登録</button></div></div><button id="rosterDrawerToggle" type="button" aria-expanded="false" aria-controls="rosterDrawer">☰ 名簿</button><div id="rosterDrawerShade" hidden></div><div class="homegrid"><div class="homelist" id="rosterDrawer"><button id="rosterDrawerClose" type="button">✕ 名簿を閉じる</button><input id="homesearch" placeholder="🔎 生徒名で検索" aria-label="生徒検索"><div class="filterrow"><button data-filter="all" class="on">全員</button><button data-filter="個人">個人</button><button data-filter="グループ">グループ</button><button data-filter="休会">休会</button><button data-filter="イレギュラー">イレギュラー</button><button data-filter="退会">退会</button></div><h3 class="marktitle">マーク別グループ</h3><div id="markgroups" class="markgroups"></div><p id="markgroupstatus" class="mut" aria-live="polite"></p><div id="homemembers"></div></div><div id="profile" class="profile"></div><aside class="weekdayrail" aria-label="曜日別レッスン予定"><h2>曜日別の予定</h2><p class="mut">登録済み予定の全期間が対象です。グループのメンバーも含みます。</p><div id="weekdaybuttons" class="weekdaybuttons"></div><div id="weekdayresults" aria-live="polite"></div></aside></div></section><section id="monthpage" class="panel monthpage homehide">
+</style><style>.rostersection{font-size:14px;margin:12px 0 5px;padding:7px 9px;border-bottom:1px solid var(--line);color:var(--fg)}.availabilityday{padding:8px 0;border-bottom:1px solid var(--line)}.availabilityday>.regslot{margin-top:4px}.availabilityday>strong{display:block;margin-bottom:4px}</style><style>html.iphone-compact #home .homegrid{grid-template-columns:minmax(0,1fr);width:100%;min-width:0}html.iphone-compact #home .homegrid>*{grid-column:1;min-width:0;max-width:100%;box-sizing:border-box}html.iphone-compact #home .weekdayrail{grid-row:2;overflow-wrap:anywhere}html.iphone-compact #home .weekdaybuttons{display:flex;flex-wrap:wrap}html.iphone-compact #home .weekdaybuttons button{flex:1 1 auto}.filterrow{flex-wrap:wrap}#profile,#registerpage{touch-action:pan-y pinch-zoom}</style><style>#rosterDrawerToggle,#rosterDrawerClose{display:none}#rosterDrawerShade[hidden]{display:none!important}html.iphone-compact #rosterDrawerToggle,html.iphone-compact #rosterDrawerClose{display:block;margin:0 0 10px}html.iphone-compact #rosterDrawerShade{position:fixed;inset:0;background:rgba(0,0,0,.48);z-index:899}html.iphone-compact #home #rosterDrawer{position:fixed;top:0;bottom:0;left:0;width:min(340px,85vw);max-width:85vw;max-height:none;height:auto;overflow-y:auto;overscroll-behavior:contain;z-index:900;background:var(--card);padding:16px;box-sizing:border-box;transform:translateX(-110%);visibility:hidden;transition:transform .25s ease,visibility .25s;box-shadow:4px 0 24px #0004}html.iphone-compact #home #rosterDrawer.drawer-open{transform:translateX(0);visibility:visible}html.iphone-compact #home .weekdayrail{grid-row:2}html.iphone-compact #home #profile{grid-row:1}html.iphone-compact #rosterDrawer #homemembers{max-height:none;overflow:visible}@media(prefers-reduced-motion:reduce){html.iphone-compact #home #rosterDrawer{transition:none}}</style><style>#profile{transform-origin:center center;backface-visibility:hidden;border-radius:16px}</style><style>#home .homegrid{overflow-x:clip}#profile{touch-action:pan-y pinch-zoom;will-change:auto}</style></head><body><header><h1>LESSON studio <small class="mut">v0.8 · Teacher</small></h1><button id="themeToggle" type="button" aria-label="ダークモード切替">🌙 ダーク</button><button id="undo">↶ Undo</button><button id="save">JSON保存</button><button id="load">JSON読込</button><button onclick="print()">印刷 / PDF</button></header><nav class="tabs"><button id="tabhome" class="active" type="button">生徒管理</button><button id="tabcalendar" type="button">週間カレンダー</button><button id="tabmonth" type="button">月間予定</button><button id="tabregister" type="button">生徒登録</button></nav><section id="home" class="home panel"><div class="homeintro"><div><h2>生徒管理</h2><p class="mut">生徒を選択すると、現在の予定・可能予定・レッスン回数を確認できます。</p></div><div class="actionrow homeaddactions"><button id="hometeacheradd" type="button">＋ 先生登録</button><button id="homegroupadd" type="button">＋ グループ登録</button><button id="homeadd" class="primary">＋ 生徒登録</button></div></div><button id="rosterDrawerToggle" type="button" aria-expanded="false" aria-controls="rosterDrawer">☰ 名簿</button><div id="rosterDrawerShade" hidden></div><div class="homegrid"><div class="homelist" id="rosterDrawer"><button id="rosterDrawerClose" type="button">✕ 名簿を閉じる</button><input id="homesearch" placeholder="🔎 生徒名で検索" aria-label="生徒検索"><div class="filterrow"><button data-filter="all" class="on">全員</button><button data-filter="個人">個人</button><button data-filter="グループ">グループ</button><button data-filter="休会">休会</button><button data-filter="イレギュラー">イレギュラー</button><button data-filter="退会">退会</button></div><h3 class="marktitle">マーク別グループ</h3><div id="markgroups" class="markgroups"></div><p id="markgroupstatus" class="mut" aria-live="polite"></p><div id="homemembers"></div></div><div id="profile" class="profile"></div><aside class="weekdayrail" aria-label="曜日別レッスン予定"><h2>曜日別の予定</h2><p class="mut">登録済み予定の全期間が対象です。グループのメンバーも含みます。</p><div id="weekdaybuttons" class="weekdaybuttons"></div><div id="weekdayresults" aria-live="polite"></div></aside></div></section><section id="monthpage" class="panel monthpage homehide">
 <div class="monthbar"><div><h2>月間スケジュール</h2><p class="mut">登録済みレッスンを日付ごとに確認。日付を押すと、その日の予定を編集できます。</p></div><div class="monthnav"><button id="monthprev">‹ 前月</button><button id="monthnow">今月</button><button id="monthnext">翌月 ›</button></div></div>
 <div class="monthstats" id="monthstats"></div><div class="monthheading"><h3 id="monthtitle"></h3><button id="monthadd" class="primary">＋ 予定を追加</button></div>
 <div class="monthweek"><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span><span>日</span></div>
@@ -555,20 +555,48 @@ document.addEventListener('keydown',event=>{
 
 window.addEventListener('beforeunload',event=>{if(currentPage==='register'&&registrationSnapshot()!==regCleanState){event.preventDefault();event.returnValue=''}});
 
-let profileFlipping=false;
-swipeRoster($('profile'),async delta=>{
- const people=rosterSections(orderedRoster($('homesearch').value.trim(),homeFilter)).flatMap(x=>x[1]),i=people.findIndex(p=>p.id===selectedPerson),next=people[i+delta];
- if(profileFlipping||i<0||!next)return;
- const card=$('profile'),previous=selectedPerson;
- if(matchMedia('(prefers-reduced-motion: reduce)').matches||!card.animate){selectedPerson=next.id;renderHome();return}
- profileFlipping=true;
- try{
-  await card.animate([{transform:'perspective(1100px) rotateY(0deg)',opacity:1},{transform:'perspective(1100px) rotateY('+(-delta*85)+'deg) scale(.92)',opacity:.15}],{duration:190,easing:'ease-in',fill:'none'}).finished;
-  if(currentPage!=='home'||selectedPerson!==previous)return;
-  selectedPerson=next.id;renderHome();
-  await card.animate([{transform:'perspective(1100px) rotateY('+(delta*85)+'deg) scale(.92)',opacity:.15},{transform:'perspective(1100px) rotateY('+(-delta*9)+'deg) scale(1.015)',opacity:1,offset:.78},{transform:'perspective(1100px) rotateY(0deg)',opacity:1}],{duration:300,easing:'ease-out',fill:'none'}).finished;
- }finally{profileFlipping=false}
-});
+// Momentum-driven horizontal profile carousel. Only the settled card is interactive.
+(function(){
+ const card=$('profile');let gesture=null,busy=false;
+ const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const list=()=>rosterSections(orderedRoster($('homesearch').value.trim(),homeFilter)).flatMap(x=>x[1]);
+ const excluded='input,select,textarea,button,a,label,[contenteditable],.availability,.scroll';
+ function reset(){card.style.transform='';card.style.transition=''}
+ card.addEventListener('touchstart',e=>{
+  if(busy||e.touches.length!==1||e.target.closest(excluded))return;
+  const t=e.touches[0];gesture={x:t.clientX,y:t.clientY,time:performance.now(),samples:[[performance.now(),t.clientX]],horizontal:false,dx:0};
+ },{passive:true});
+ card.addEventListener('touchmove',e=>{
+  if(!gesture)return;if(e.touches.length!==1){gesture=null;reset();return}
+  const t=e.touches[0],g=gesture,dx=t.clientX-g.x,dy=t.clientY-g.y,now=performance.now();
+  if(!g.horizontal){if(Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)){gesture=null;return}if(Math.abs(dx)<12||Math.abs(dx)<Math.abs(dy)*1.4)return;g.horizontal=true}
+  g.dx=dx;g.samples.push([now,t.clientX]);g.samples=g.samples.filter(v=>now-v[0]<120);
+  if(!reduced())card.style.transform='translateX('+Math.max(-90,Math.min(90,dx*.28))+'px)';
+ },{passive:true});
+ card.addEventListener('touchcancel',()=>{gesture=null;reset()},{passive:true});
+ card.addEventListener('touchend',async e=>{
+  const g=gesture;gesture=null;if(!g||!g.horizontal||busy){reset();return}
+  const t=e.changedTouches[0],dx=t.clientX-g.x,now=performance.now(),first=g.samples.find(v=>now-v[0]<=120),velocity=first?Math.abs(t.clientX-first[1])/Math.max(16,now-first[0]):0;
+  const people=list(),index=people.findIndex(p=>p.id===selectedPerson),dir=dx<0?1:-1;
+  const count=Math.min(8,Math.max(1,Math.round(Math.abs(dx)/180+Math.max(0,velocity-.25)*2.6)));
+  const target=Math.max(0,Math.min(people.length-1,index+dir*count)),steps=Math.abs(target-index);
+  if(index<0||Math.abs(dx)<35||!steps){reset();return}
+  if(reduced()||!card.animate){reset();selectedPerson=people[target].id;renderHome();return}
+  busy=true;let expected=selectedPerson;
+  const startTransform=card.style.transform||'translateX(0px)';reset();
+  try{
+   for(let k=1;k<=steps;k++){
+    if(currentPage!=='home'||selectedPerson!==expected)break;
+    const progress=k/steps,duration=steps===1?270:Math.round(85+195*progress*progress);
+    const distance=Math.min(420,Math.max(130,card.clientWidth*.65));
+    await card.animate([{transform:k===1?startTransform:'translateX(0px)',opacity:1},{transform:'translateX('+(-dir*distance)+'px)',opacity:.08}],{duration:duration*.42,easing:'ease-in'}).finished;
+    if(currentPage!=='home'||selectedPerson!==expected)break;
+    expected=people[index+dir*k].id;selectedPerson=expected;renderHome();
+    await card.animate([{transform:'translateX('+(dir*distance)+'px)',opacity:.08},{transform:'translateX(0px)',opacity:1}],{duration:duration*.58,easing:k===steps?'cubic-bezier(.15,.8,.25,1)':'linear'}).finished;
+   }
+  }catch(err){console.warn('Profile swipe interrupted',err)}finally{reset();busy=false}
+ },{passive:true});
+})();
 swipeRoster($('registerpage'),delta=>stepRegistration(delta));
 setPage('home');
 </script><script id="theme-script">
