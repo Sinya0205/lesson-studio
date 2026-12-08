@@ -264,8 +264,9 @@ $('regback').onclick=$('regcancel').onclick=()=>setPage('home');
 $('tabregister').onclick=()=>openRegistration();
 $('regweekdays').onclick=()=>{for(let i=0;i<5;i++){const c=document.querySelector(`[data-regday="${i}"]`);c.checked=true;c.onchange()}};
 $('regclear').onclick=()=>{for(let i=0;i<7;i++){const c=document.querySelector(`[data-regday="${i}"]`);c.checked=false;c.onchange()}};
-$('regform').onsubmit=e=>{
- e.preventDefault();
+function saveRegistration(){
+ if(!cloudReady){$('regstatus').textContent='ログインしてから保存してください';return false}
+ if(!$('regform').reportValidity())return false;
  const n=$('regname').value.trim();if(!n){$('regstatus').textContent='名前を入力してください';return}
  const availability={};
  for(let i=0;i<7;i++){
@@ -285,8 +286,9 @@ $('regform').onsubmit=e=>{
  else{const p={id:uid(),...fields};data.people.push(p);selectedPerson=p.id}
   linkFamily(selectedPerson,kind==='グループ'?[]:chosenFamily);syncGroupMembership(selectedPerson);
  });
- regCleanState=registrationSnapshot();setPage('home');
-};
+ regCleanState=registrationSnapshot();return true;
+}
+$('regform').onsubmit=e=>{e.preventDefault();if(!regStepping&&saveRegistration())setPage('home')};
 $('regdelete').onclick=()=>{
  const p=regEditing?personById(regEditing):null;if(!p)return;
  const used=data.lessons.filter(l=>l.who===p.id).length+data.tray.filter(t=>t.who===p.id).length;
@@ -478,9 +480,24 @@ function renderRegistrationNav(){
  $('regprevious').disabled=index<=0;$('regnext').disabled=index<0||index>=people.length-1;
  $('regposition').textContent=index<0?'新規登録':(index+1)+' / '+people.length;
 }
-function stepRegistration(delta){
+let regStepping=false;
+async function stepRegistration(delta){
+ if(regStepping)return;
  const people=registrationOrder(),index=people.findIndex(p=>p.id===regEditing),next=people[index+delta];
- if(index>=0&&next)openRegistration(next.id);
+ if(index<0||!next)return;
+ if(registrationSnapshot()===regCleanState&&!cloudDirty&&!cloudBusy){openRegistration(next.id);return}
+ if(registrationSnapshot()!==regCleanState&&!confirm('編集内容を保存して移動しますか？'))return;
+ regStepping=true;
+ const form=$('regform'),originalId=regEditing;
+ try{
+  if(registrationSnapshot()!==regCleanState&&!saveRegistration())return;
+  form.inert=true;$('regprevious').disabled=$('regnext').disabled=true;
+  $('regstatus').textContent='クラウドに保存中…';
+  if(cloudDirty&&!cloudBusy)await cloudSync();
+  while(cloudBusy)await new Promise(resolve=>setTimeout(resolve,100));
+  if(!cloudReady||cloudDirty||cloudError){$('regstatus').textContent='クラウド保存に失敗しました。移動せずに保持しました。再度お試しください。';return}
+  if(currentPage==='register'&&regEditing===originalId)openRegistration(next.id);
+ }finally{form.inert=false;regStepping=false;renderRegistrationNav()}
 }
 function openTeacherRegistry(){
  renderTeacherRegistry();$('teachersdialog').showModal();
