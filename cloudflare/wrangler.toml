@@ -6,7 +6,3 @@ compatibility_date = "2026-12-01"
 binding = "DB"
 database_name = "lesson-studio-db"
 database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
-
-[[r2_buckets]]
-binding = "PDFS"
-bucket_name = "lesson-studio-pdfs"
