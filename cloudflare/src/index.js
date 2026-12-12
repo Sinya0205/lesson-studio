@@ -5,7 +5,7 @@ const json = (data,status=200,headers={}) => new Response(JSON.stringify(data),{
 const hex = a => [...new Uint8Array(a)].map(b=>b.toString(16).padStart(2,'0')).join('');
 const hash = async s => hex(await crypto.subtle.digest('SHA-256',encoder.encode(s)));
 const equal = async (a,b) => {const [x,y]=await Promise.all([hash(a),hash(b)]);let d=0;for(let i=0;i<x.length;i++)d|=x.charCodeAt(i)^y.charCodeAt(i);return d===0};
-function cors(request){const origin=request.headers.get('origin');return origin===ORIGIN?{'access-control-allow-origin':ORIGIN,'access-control-allow-methods':'GET,POST,PUT,OPTIONS','access-control-allow-headers':'authorization,content-type','vary':'Origin'}:{}}
+function cors(request){const origin=request.headers.get('origin');return origin===ORIGIN?{'access-control-allow-origin':ORIGIN,'access-control-allow-methods':'GET,POST,PUT,DELETE,OPTIONS','access-control-allow-headers':'authorization,content-type','vary':'Origin'}:{}}
 function ipKey(request){return request.headers.get('cf-connecting-ip')||'unknown'}
 async function authenticated(request,env){
  const auth=request.headers.get('authorization')||'';
@@ -37,6 +37,29 @@ export default {async fetch(request,env){
  }
  const session=await authenticated(request,env);
  if(!session)return json({error:'Login required'},401,headers);
+ const pdfMatch=url.pathname.match(/^\/api\/pdf\/([a-zA-Z0-9_-]{1,100})$/);
+ if(pdfMatch){
+  if(!env.PDFS)return json({error:'PDF storage not configured'},503,headers);
+  const key='availability/'+pdfMatch[1]+'.pdf';
+  if(request.method==='GET'){
+   const obj=await env.PDFS.get(key);
+   if(!obj)return json({error:'PDF not found'},404,headers);
+   return new Response(obj.body,{headers:{...headers,'content-type':'application/pdf','cache-control':'no-store','x-content-type-options':'nosniff'}});
+  }
+  if(request.method==='PUT'){
+   const row=await env.DB.prepare('SELECT payload FROM app_data WHERE id=1').first();
+   if(!row||!JSON.parse(row.payload).people?.some(p=>p.id===pdfMatch[1]))return json({error:'Student not found'},404,headers);
+   const limit=15*1024*1024;
+   if(Number(request.headers.get('content-length'))>limit)return json({error:'PDF too large'},413,headers);
+   const reader=request.body?.getReader();if(!reader)return json({error:'Missing PDF'},400,headers);
+   const chunks=[];let size=0;while(true){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>limit){await reader.cancel();return json({error:'PDF too large'},413,headers)}chunks.push(value)}
+   const bytes=new Uint8Array(size);let offset=0;for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.length}
+   if(new TextDecoder().decode(bytes.slice(0,5))!=='%PDF-')return json({error:'Invalid PDF'},400,headers);
+   await env.PDFS.put(key,bytes,{httpMetadata:{contentType:'application/pdf'}});
+   return json({ok:true},200,headers);
+  }
+  if(request.method==='DELETE'){await env.PDFS.delete(key);return json({ok:true},200,headers)}
+ }
  if(url.pathname==='/api/logout'&&request.method==='POST'){
   await env.DB.prepare('DELETE FROM sessions WHERE id=?').bind(session.id).run();
   return json({ok:true},200,headers);
