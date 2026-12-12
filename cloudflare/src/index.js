@@ -39,26 +39,29 @@ export default {async fetch(request,env){
  if(!session)return json({error:'Login required'},401,headers);
  const pdfMatch=url.pathname.match(/^\/api\/pdf\/([a-zA-Z0-9_-]{1,100})$/);
  if(pdfMatch){
-  if(!env.PDFS)return json({error:'PDF storage not configured'},503,headers);
-  const key='availability/'+pdfMatch[1]+'.pdf';
+  const id=pdfMatch[1];
+  await env.DB.prepare('CREATE TABLE IF NOT EXISTS availability_pdf (student_id TEXT NOT NULL, part INTEGER NOT NULL, bytes BLOB NOT NULL, PRIMARY KEY(student_id,part))').run();
   if(request.method==='GET'){
-   const obj=await env.PDFS.get(key);
-   if(!obj)return json({error:'PDF not found'},404,headers);
-   return new Response(obj.body,{headers:{...headers,'content-type':'application/pdf','cache-control':'no-store','x-content-type-options':'nosniff'}});
+   const rows=await env.DB.prepare('SELECT bytes FROM availability_pdf WHERE student_id=? ORDER BY part').bind(id).all();
+   if(!rows.results.length)return json({error:'PDF not found'},404,headers);
+   return new Response(new Blob(rows.results.map(r=>new Uint8Array(r.bytes))),{headers:{...headers,'content-type':'application/pdf','cache-control':'no-store','x-content-type-options':'nosniff'}});
   }
   if(request.method==='PUT'){
    const row=await env.DB.prepare('SELECT payload FROM app_data WHERE id=1').first();
-   if(!row||!JSON.parse(row.payload).people?.some(p=>p.id===pdfMatch[1]))return json({error:'Student not found'},404,headers);
-   const limit=15*1024*1024;
-   if(Number(request.headers.get('content-length'))>limit)return json({error:'PDF too large'},413,headers);
+   if(!row||!JSON.parse(row.payload).people?.some(p=>p.id===id))return json({error:'Student not found'},404,headers);
+   const limit=5*1024*1024;
+   if(Number(request.headers.get('content-length'))>limit)return json({error:'PDF too large (5MB max)'},413,headers);
    const reader=request.body?.getReader();if(!reader)return json({error:'Missing PDF'},400,headers);
-   const chunks=[];let size=0;while(true){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>limit){await reader.cancel();return json({error:'PDF too large'},413,headers)}chunks.push(value)}
+   const chunks=[];let size=0;while(true){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>limit){await reader.cancel();return json({error:'PDF too large (5MB max)'},413,headers)}chunks.push(value)}
    const bytes=new Uint8Array(size);let offset=0;for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.length}
    if(new TextDecoder().decode(bytes.slice(0,5))!=='%PDF-')return json({error:'Invalid PDF'},400,headers);
-   await env.PDFS.put(key,bytes,{httpMetadata:{contentType:'application/pdf'}});
+   const statements=[env.DB.prepare('DELETE FROM availability_pdf WHERE student_id=?').bind(id)];
+   for(let i=0;i<bytes.length;i+=512*1024)statements.push(env.DB.prepare('INSERT INTO availability_pdf(student_id,part,bytes) VALUES(?,?,?)').bind(id,i/(512*1024),bytes.slice(i,i+512*1024).buffer));
+   await env.DB.batch(statements);
    return json({ok:true},200,headers);
   }
-  if(request.method==='DELETE'){await env.PDFS.delete(key);return json({ok:true},200,headers)}
+  if(request.method==='DELETE'){await env.DB.prepare('DELETE FROM availability_pdf WHERE student_id=?').bind(id).run();return json({ok:true},200,headers)}
+
  }
  if(url.pathname==='/api/logout'&&request.method==='POST'){
   await env.DB.prepare('DELETE FROM sessions WHERE id=?').bind(session.id).run();
