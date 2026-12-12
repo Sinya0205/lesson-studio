@@ -5,7 +5,7 @@ const json = (data,status=200,headers={}) => new Response(JSON.stringify(data),{
 const hex = a => [...new Uint8Array(a)].map(b=>b.toString(16).padStart(2,'0')).join('');
 const hash = async s => hex(await crypto.subtle.digest('SHA-256',encoder.encode(s)));
 const equal = async (a,b) => {const [x,y]=await Promise.all([hash(a),hash(b)]);let d=0;for(let i=0;i<x.length;i++)d|=x.charCodeAt(i)^y.charCodeAt(i);return d===0};
-function cors(request){const origin=request.headers.get('origin');return origin===ORIGIN?{'access-control-allow-origin':ORIGIN,'access-control-allow-methods':'GET,POST,PUT,DELETE,OPTIONS','access-control-allow-headers':'authorization,content-type','vary':'Origin'}:{}}
+function cors(request){const origin=request.headers.get('origin');return origin===ORIGIN?{'access-control-allow-origin':ORIGIN,'access-control-allow-methods':'GET,POST,PUT,PATCH,DELETE,OPTIONS','access-control-allow-headers':'authorization,content-type','vary':'Origin'}:{}}
 function ipKey(request){return request.headers.get('cf-connecting-ip')||'unknown'}
 async function authenticated(request,env){
  const auth=request.headers.get('authorization')||'';
@@ -73,6 +73,13 @@ export default {async fetch(request,env){
  const statements=[env.DB.prepare('INSERT INTO availability_docs(student_id,doc_id,name,created) VALUES(?,?,?,?)').bind(id,key,name,Date.now())];
  for(let i=0;i<bytes.length;i+=512*1024)statements.push(env.DB.prepare('INSERT INTO availability_doc_parts(student_id,doc_id,part,bytes) VALUES(?,?,?,?)').bind(id,key,i/(512*1024),bytes.slice(i,i+512*1024).buffer));
  await env.DB.batch(statements);return json({ok:true,id:key},200,headers);
+ }
+ if(request.method==='PATCH'&&doc&&doc!=='list'){
+  const body=await request.json(),name=String(body.name||'').trim();
+  if(!name||name.length>200||/[\\x00-\\x1f]/.test(name))return json({error:'Invalid filename'},400,headers);
+  if(doc==='legacy')return json({error:'Legacy PDF cannot be renamed'},400,headers);
+  const result=await env.DB.prepare('UPDATE availability_docs SET name=? WHERE student_id=? AND doc_id=?').bind(name,id,doc).run();
+  return result.meta.changes?json({ok:true,name},200,headers):json({error:'PDF not found'},404,headers);
  }
  if(request.method==='DELETE'&&doc&&doc!=='list'){
  if(doc==='legacy')await env.DB.prepare('DELETE FROM availability_pdf WHERE student_id=?').bind(id).run();
