@@ -52,9 +52,18 @@ export default {async fetch(request,env){
  if(!rows.results.length)return json({error:'PDF not found'},404,headers);
  return new Response(new Blob(rows.results.map(r=>new Uint8Array(r.bytes))),{headers:{...headers,'content-type':'application/pdf','cache-control':'no-store','x-content-type-options':'nosniff'}});
  }
+ if(request.method==='POST'&&id==='__stock__'&&doc&&doc!=='list'){
+ const body=await request.json(),target=String(body.studentId||'');
+ const row=await env.DB.prepare('SELECT payload FROM app_data WHERE id=1').first();
+ if(target==='__stock__'||!row||!JSON.parse(row.payload).people?.some(p=>String(p.id)===target))return json({error:'Student not found'},404,headers);
+ const existing=await env.DB.prepare('SELECT name FROM availability_docs WHERE student_id=? AND doc_id=?').bind(id,doc).first();
+ if(!existing)return json({error:'Stock not found'},404,headers);
+ await env.DB.batch([env.DB.prepare('UPDATE availability_docs SET student_id=? WHERE student_id=? AND doc_id=?').bind(target,id,doc),env.DB.prepare('UPDATE availability_doc_parts SET student_id=? WHERE student_id=? AND doc_id=?').bind(target,id,doc)]);
+ return json({ok:true},200,headers);
+ }
  if(request.method==='PUT'&&!doc){
  const row=await env.DB.prepare('SELECT payload FROM app_data WHERE id=1').first();
- if(!row||!JSON.parse(row.payload).people?.some(p=>String(p.id)===id))return json({error:'Student not found'},404,headers);
+ if(id!=='__stock__'&&(!row||!JSON.parse(row.payload).people?.some(p=>String(p.id)===id)))return json({error:'Student not found'},404,headers);
  const limit=5*1024*1024;if(Number(request.headers.get('content-length'))>limit)return json({error:'PDF too large'},413,headers);
  const reader=request.body?.getReader();if(!reader)return json({error:'Missing PDF'},400,headers);
  const chunks=[];let size=0;while(true){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>limit){await reader.cancel();return json({error:'PDF too large'},413,headers)}chunks.push(value)}
